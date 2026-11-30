@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Ramiro Boero — Bandoneonista y compositor</title>
+<meta name="description" content="Ramiro Boero, bandoneonista y compositor de Buenos Aires. La Victoria del Tango, su disco nuevo, salió el 30 de octubre de 2026.">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<style>
+@font-face{font-family:"Big Shoulders Display";src:url("assets/fonts/shoulders-latin-ext.woff2") format("woff2");font-weight:500 800;font-style:normal;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Big Shoulders Display";src:url("assets/fonts/shoulders-latin.woff2") format("woff2");font-weight:500 800;font-style:normal;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Instrument Sans";src:url("assets/fonts/instrument-latin-ext.woff2") format("woff2");font-weight:400 700;font-style:normal;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Instrument Sans";src:url("assets/fonts/instrument-latin.woff2") format("woff2");font-weight:400 700;font-style:normal;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Instrument Sans";src:url("assets/fonts/instrument-italic-latin-ext.woff2") format("woff2");font-weight:400;font-style:italic;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Instrument Sans";src:url("assets/fonts/instrument-italic-latin.woff2") format("woff2");font-weight:400;font-style:italic;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+
+:root{
+  --noche:#0C0C0E;
+  --carbon:#161618;
+  --papel:#F3F0E8;
+  --niebla:#B8B3A8;
+  --saco:#8A97A6;
+  --laton:#C4A56A;
+  --linea:#2A2A2E;
+  --buybar:40px;
+  --header:58px;
+  --display:"Big Shoulders Display", Impact, "Arial Narrow", sans-serif;
+  --body:"Instrument Sans", ui-sans-serif, sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--buybar) + var(--header) + 10px)}
+body{
+  margin:0;
+  font-family:var(--body);
+  background:var(--noche);
+  color:var(--papel);
+  font-size:17px;
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+img{max-width:100%;height:auto;display:block}
+a{color:var(--laton)}
+a:hover{color:#d8be88}
+:focus-visible{outline:2px solid var(--laton);outline-offset:3px}
+
+.skip{
+  position:absolute;left:-999px;top:0;
+  background:var(--laton);color:var(--noche);
+  padding:8px 14px;z-index:80;font-weight:600;
+}
+.skip:focus{left:12px;top:calc(var(--buybar) + 8px)}
+
+.buybar{
+  position:sticky;top:0;z-index:50;
+  display:flex;align-items:center;justify-content:center;
+  height:var(--buybar);min-height:var(--buybar);
+  background:var(--laton);color:var(--noche);
+  font-family:var(--body);font-weight:700;
+  font-size:12px;letter-spacing:.12em;
+  text-decoration:none;text-transform:uppercase;line-height:1.2;
+  text-align:center;padding:0 12px;
+}
+.buybar:hover,.buybar:focus-visible{background:#d4b575;color:var(--noche)}
+.buybar span{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center}
+.buybar svg{width:11px;height:11px;flex:none}
+
+.site-head{
+  position:sticky;top:var(--buybar);z-index:40;
+  display:flex;align-items:center;justify-content:space-between;
+  gap:16px;
+  height:var(--header);
+  padding:0 22px;
+  background:rgba(12,12,14,.92);
+  backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--linea);
+}
+.brand{
+  font-family:var(--display);
+  font-weight:700;
+  font-size:22px;
+  letter-spacing:.04em;
+  text-decoration:none;
+  color:var(--papel);
+  line-height:1;
+}
+.nav{display:flex;gap:22px;flex-wrap:wrap}
+.nav a{
+  color:var(--niebla);
+  text-decoration:none;
+  font-size:14px;
+  font-weight:500;
+}
+.nav a:hover{color:var(--papel)}
+
+.hero{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);
+  min-height:calc(100svh - var(--buybar) - var(--header));
+  background:var(--noche);
+}
+.hero-copy{
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  padding:64px 56px 72px 64px;
+  max-width:640px;
+}
+.bellows{
+  display:flex;gap:7px;margin:0 0 28px;
+}
+.bellows i{
+  display:block;width:2px;height:42px;
+  background:var(--laton);
+  border-radius:1px;
+}
+.hero-kicker{
+  margin:0 0 14px;
+  color:var(--saco);
+  font-size:14px;
+  font-weight:500;
+  letter-spacing:.02em;
+}
+.hero h1{
+  font-family:var(--display);
+  font-weight:800;
+  font-size:clamp(64px, 9vw, 120px);
+  line-height:.85;
+  letter-spacing:-.02em;
+  margin:0 0 28px;
+  text-transform:uppercase;
+}
+.hero h1 span{display:block}
+.hero-lead{
+  margin:0 0 32px;
+  font-size:18px;
+  line-height:1.55;
+  color:var(--papel);
+  max-width:36em;
+}
+.hero-lead em{font-style:italic;color:var(--laton);font-weight:400}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;
+  gap:10px;
+  background:var(--papel);color:var(--noche);
+  text-decoration:none;
+  font-weight:700;
+  font-size:16px;
+  letter-spacing:.01em;
+  padding:16px 28px;
+  min-height:52px;
+  border:0;
+  width:fit-content;
+}
+.btn:hover,.btn:focus-visible{background:var(--laton);color:var(--noche)}
+.btn-lg{font-size:18px;padding:20px 36px;min-height:60px}
+.hero-photo{
+  position:relative;
+  min-height:520px;
+  background:#000;
+}
+.hero-photo img{
+  width:100%;height:100%;
+  object-fit:cover;
+  object-position:center 20%;
+  position:absolute;inset:0;
+}
+
+.wrap{width:min(1120px, calc(100% - 40px));margin:0 auto}
+.wrap-wide{width:min(1280px, calc(100% - 40px));margin:0 auto}
+section{padding:88px 0}
+.h2{
+  font-family:var(--display);
+  font-weight:700;
+  font-size:clamp(36px, 6vw, 64px);
+  line-height:.95;
+  letter-spacing:-.02em;
+  text-transform:uppercase;
+  margin:0 0 28px;
+}
+
+.historia{border-top:1px solid var(--linea)}
+.historia-grid{
+  display:grid;
+  grid-template-columns:1.15fr .85fr;
+  gap:64px;
+  align-items:start;
+}
+.historia p{margin:0 0 18px;color:var(--papel)}
+.historia p:last-child{margin-bottom:0}
+.historia figure{margin:0;position:sticky;top:calc(var(--buybar) + var(--header) + 24px)}
+.historia figcaption{
+  margin-top:10px;
+  color:var(--niebla);
+  font-size:13px;
+}
+.premio{
+  margin:28px 0 0;
+  padding:20px 0 0;
+  border-top:1px solid var(--linea);
+  color:var(--niebla);
+  font-size:15px;
+}
+.premio strong{color:var(--papel);font-weight:600}
+
+.disco{background:var(--carbon);border-top:1px solid var(--linea)}
+.featured{
+  display:grid;
+  grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);
+  gap:48px;
+  align-items:start;
+}
+.featured figure{margin:0}
+.featured figcaption{margin-top:10px;color:var(--niebla);font-size:13px}
+.album-title{
+  font-family:var(--display);
+  font-weight:700;
+  font-size:clamp(32px, 4.5vw, 52px);
+  line-height:.95;
+  text-transform:uppercase;
+  margin:0 0 10px;
+}
+.album-meta{margin:0 0 22px;color:var(--laton);font-size:15px;font-weight:500}
+.tracks{
+  list-style:none;
+  margin:0 0 28px;
+  padding:0;
+  border-top:1px solid var(--linea);
+}
+.tracks li{
+  display:grid;
+  grid-template-columns:2ch 1fr;
+  gap:14px;
+  padding:10px 0;
+  border-bottom:1px solid var(--linea);
+  font-size:16px;
+}
+.tracks li span{color:var(--laton);font-variant-numeric:tabular-nums}
+.presentacion{margin:0 0 16px;color:var(--papel)}
+.formacion{margin:0 0 16px;color:var(--niebla);font-size:15px}
+.cita{
+  margin:24px 0 0;
+  padding:0;
+  border:0;
+  color:var(--papel);
+  font-size:20px;
+  font-style:italic;
+  line-height:1.4;
+}
+.cita footer{margin-top:10px;font-style:normal;font-size:13px;color:var(--niebla)}
+.plataformas{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:24px}
+.plataformas a{font-weight:600;text-decoration:none;font-size:15px}
+.plataformas a:hover{text-decoration:underline}
+
+.catalogo{margin-top:72px;padding-top:8px}
+.catalogo-list{display:grid;gap:0;margin:0;padding:0;list-style:none}
+.item{
+  display:grid;
+  grid-template-columns:112px 1fr;
+  gap:28px;
+  align-items:start;
+  padding:28px 0;
+  border-top:1px solid var(--linea);
+}
+.item:last-child{border-bottom:1px solid var(--linea)}
+.item h3{
+  font-family:var(--display);
+  font-weight:700;
+  font-size:28px;
+  text-transform:uppercase;
+  letter-spacing:-.01em;
+  margin:0 0 6px;
+  line-height:1;
+}
+.item p{margin:0;color:var(--niebla);font-size:15px}
+.item .year{
+  font-family:var(--display);
+  font-weight:700;
+  color:var(--laton);
+  font-size:28px;
+  line-height:1;
+  letter-spacing:.02em;
+  padding-top:4px;
+}
+.tapa{background:#000;width:112px}
+.tapa img{width:100%;aspect-ratio:3/4;object-fit:cover}
+.disc-head{display:flex;align-items:center;gap:16px;margin-bottom:8px}
+.disc-head h3{margin:0}
+.disc-head .tapa{width:72px;flex:none}
+.participo{margin:28px 0 0;color:var(--niebla);font-size:15px}
+
+.fotos{border-top:1px solid var(--linea)}
+.mosaic{
+  display:grid;
+  grid-template-columns:1.15fr 1fr 1fr;
+  gap:10px;
+}
+.mosaic figure{margin:0;position:relative;background:#000}
+.mosaic img{width:100%;height:100%;object-fit:cover;aspect-ratio:3/2}
+.mosaic .wide{grid-column:1 / 3}
+.mosaic .wide img{aspect-ratio:16/10;object-position:center 30%;min-height:320px}
+.mosaic figcaption{
+  position:absolute;left:0;right:0;bottom:0;
+  padding:10px 12px;
+  font-size:12px;color:var(--papel);
+  background:linear-gradient(transparent, rgba(0,0,0,.65));
+}
+.video{margin-top:48px}
+.video h3{
+  font-family:var(--display);
+  font-weight:700;
+  font-size:28px;
+  text-transform:uppercase;
+  margin:0 0 8px;
+}
+.video p{margin:0 0 16px;color:var(--niebla);font-size:15px}
+.embed{position:relative;padding-top:56.25%;background:#000}
+.embed .poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.embed iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+
+.contacto{
+  background:var(--carbon);
+  border-top:1px solid var(--linea);
+  text-align:left;
+}
+.contacto .h2{margin-bottom:16px}
+.contacto .lead{margin:0 0 28px;max-width:38em;font-size:18px}
+.contacto-mail{margin:18px 0 0;font-size:16px}
+.redes{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:36px;padding-top:28px;border-top:1px solid var(--linea)}
+.redes a{color:var(--papel);text-decoration:none;font-weight:600;font-size:15px}
+.redes a:hover{color:var(--laton)}
+
+.site-foot{
+  border-top:1px solid var(--linea);
+  padding:28px 0 40px;
+  color:var(--niebla);
+  font-size:13px;
+}
+.site-foot .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.site-foot b{color:var(--papel);font-family:var(--display);font-weight:700;font-size:18px;letter-spacing:.04em}
+
+@media (max-width:880px){
+  :root{--header:54px;--buybar:42px}
+  .buybar{font-size:11px;letter-spacing:.08em;white-space:normal;height:auto;min-height:var(--buybar);padding:8px 12px}
+  .site-head{padding:0 16px;gap:10px}
+  .brand{font-size:18px}
+  .nav{gap:12px}
+  .nav a{font-size:13px}
+  .hero{grid-template-columns:1fr;min-height:0}
+  .hero-copy{padding:40px 20px 36px;max-width:none}
+  .hero h1{font-size:clamp(56px, 18vw, 92px)}
+  .hero-photo{min-height:0;aspect-ratio:4/5}
+  .hero-photo img{position:relative;height:auto;aspect-ratio:4/5;object-position:center 15%}
+  section{padding:64px 0}
+  .historia-grid,.featured{grid-template-columns:1fr;gap:28px}
+  .historia figure{position:static}
+  .item{grid-template-columns:72px 1fr;gap:16px;padding:22px 0}
+  .item h3{font-size:22px}
+  .item .year{font-size:22px}
+  .tapa{width:72px}
+  .mosaic{grid-template-columns:1fr 1fr}
+  .mosaic .wide{grid-column:1 / -1}
+  .mosaic .wide img{min-height:0;aspect-ratio:16/10}
+  .btn-lg{width:100%}
+}
+@media (max-width:420px){
+  .nav{gap:10px}
+  .nav a{font-size:12px}
+  .hero-lead{font-size:16px}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#contenido">Saltar al contenido</a>
+<a class="buybar" href="https://www.levelupsc.io/contacto" target="_blank" rel="noopener">
+  <span>Comprar esta web ahora <svg viewBox="0 0 12 12" aria-hidden="true"><path fill="currentColor" d="M3 1h8v8H9.5V3.6L2.8 10.3 1.7 9.2 8.4 2.5H3V1z"/></svg></span>
+</a>
+<header class="site-head">
+  <a class="brand" href="#top">Ramiro Boero</a>
+  <nav class="nav" aria-label="Secciones">
+    <a href="#historia">Historia</a>
+    <a href="#disco">Disco</a>
+    <a href="#fotos">Fotos</a>
+    <a href="#contacto">Contacto</a>
+  </nav>
+</header>
+
+<main id="top">
+  <section class="hero" id="contenido" aria-label="Presentación">
+    <div class="hero-copy">
+      <div class="bellows" aria-hidden="true"><i></i><i></i><i></i></div>
+      <p class="hero-kicker">Bandoneonista y compositor</p>
+      <h1><span>Ramiro</span> <span>Boero</span></h1>
+      <p class="hero-lead">Su disco nuevo, <em>La Victoria del Tango</em>, salió el 30 de octubre de 2026. Lo presentó el 28 de noviembre en el CAFF, con una orquesta típica de once músicos.</p>
+      <a class="btn" href="mailto:info@ramiroboero.com?subject=Consulta%20por%20fechas">Escribime</a>
+    </div>
+    <div class="hero-photo">
+      <img src="assets/hero.webp" alt="Ramiro Boero con el bandoneón, de traje gris sobre fondo negro." width="1600" height="1066">
+    </div>
+  </section>
+
+  <section class="historia" id="historia">
+    <div class="wrap historia-grid">
+      <div>
+        <h2 class="h2">La historia</h2>
+        <p>Ramiro Boero es bandoneonista, arreglador y compositor, nacido en Buenos Aires.</p>
+        <p>Fue solista de la Orquesta Sinfónica de Madrid, la Sinfónica Nacional Argentina, la Filarmónica de Montevideo, la Jazz Sinfónica de São Paulo, la Sinfónica de Medellín, la Orquesta de Música Argentina Juan de Dios Filiberto, la Orquesta Estable de la Provincia de Tucumán y la Sinfónica de Córdoba, entre otras.</p>
+        <p>Tocó con Víctor Lavallén, Leopoldo Federico, Rubén Juárez, Emilio Balcarce, Daniel Binelli, Osvaldo Piro y Roberto Álvarez. Integró el Sexteto Mayor, Color Tango y la Orquesta El Arranque, con la que recibió dos Premios Gardel y una nominación al Latin Grammy.</p>
+        <p>En 2014 recibió el Premio Gardel al mejor álbum de tango con la Orquesta Escuela de Tango Emilio Balcarce, en la que su sitio lo presenta como solista y docente. En 2012 el Fondo Nacional de las Artes le dio el Primer Premio por <em>Tres Expresiones Porteñas</em>. Ese disco incluye «Idiosincracia», que interpretó en el Teatro Colón el 20 de agosto de 2012, con Juan Pablo Gallardo, Manuel Gómez y la orquesta de cuerdas Elvino Vardaro.</p>
+        <p>El 12 de agosto de 2018 debutó con su orquesta en el Festival de Tango de Buenos Aires. En mayo de 2026 estrenó en el San Francisco International Arts Festival el dúo con la pianista Sumi Lee, <em>From Seoul to Buenos Aires: The New Tango</em>.</p>
+        <p class="premio">Los datos de esta biografía salen de su sitio, ramiroboero.com, y de la ficha del festival de San Francisco. El sitio está en inglés y no se actualiza desde 2020.</p>
+      </div>
+      <figure>
+        <img src="assets/fuelles.webp" alt="Primer plano de las manos de Ramiro Boero sobre los botones del bandoneón." width="1600" height="1066" loading="lazy">
+      </figure>
+    </div>
+  </section>
+
+  <section class="disco" id="disco">
+    <div class="wrap">
+      <h2 class="h2">El disco nuevo</h2>
+      <div class="featured">
+        <figure>
+          <img src="assets/flyer-caff.webp" alt="Flyer de Ramiro Boero Orquesta presenta La Victoria del Tango, el sábado 28 de noviembre a las 21 en el CAFF, Sánchez de Bustamante 772." width="1080" height="1350" loading="lazy">
+          <figcaption>Flyer de la presentación en el CAFF, 28 de noviembre de 2026.</figcaption>
+        </figure>
+        <div>
+          <h3 class="album-title">La Victoria del Tango</h3>
+          <p class="album-meta">Salió el 30 de octubre de 2026 · 8 temas · publicado a nombre de Ramiro Boero</p>
+          <ol class="tracks">
+            <li><span>1</span>Desde Buenos Aires</li>
+            <li><span>2</span>La Victoria del Tango</li>
+            <li><span>3</span>Lágrimas</li>
+            <li><span>4</span>Honky Tonk Manu</li>
+            <li><span>5</span>Del Bajo Fondo</li>
+            <li><span>6</span>Grecotango</li>
+            <li><span>7</span>Recuerdo</li>
+            <li><span>8</span>Copina</li>
+          </ol>
+          <p class="presentacion">El 28 de noviembre de 2026 lo presentó en el CAFF — Club Atlético Fernández Fierro, Sánchez de Bustamante 772, Almagro — a las 21, con una orquesta típica de once músicos y cuatro bandoneones.</p>
+          <p class="formacion">En el escenario: Ramiro Boero, Lautaro Greco, Nicolás Enrich y Federico Santisteban en bandoneones; Manuel Quiroga, Lucía Kohan y Luiza Anastacio en violines; Leonardo Abildgaard en viola; Noelia Capucho en violonchelo; Emiliano Greco en piano y Manuel «Popo» Gómez en contrabajo.</p>
+          <blockquote class="cita">
+            <p>«Estilo y precisión».</p>
+            <footer>Fractura Expuesta, citado por El Mirador, 27 de noviembre de 2026.</footer>
+          </blockquote>
+          <div class="plataformas">
+            <a href="https://open.spotify.com/album/0GEj0GEpvbPKAaYZ6ioApd" target="_blank" rel="noopener">Escuchar en Spotify</a>
+            <a href="https://music.apple.com/ar/album/la-victoria-del-tango/6818751224" target="_blank" rel="noopener">Apple Music</a>
+            <a href="https://www.deezer.com/album/1112700462" target="_blank" rel="noopener">Deezer</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="catalogo">
+        <h2 class="h2">Discos anteriores</h2>
+        <ul class="catalogo-list">
+          <li class="item">
+            <p class="year">2024</p>
+            <div>
+              <h3>Neotípico</h3>
+              <p>Álbum propio, publicado el 4 de octubre de 2024. Fue nominado a los Premios Gardel 2025 en Mejor álbum orquesta y/o grupo de tango y/o instrumental.</p>
+              <p class="plataformas"><a href="https://music.apple.com/ar/album/neot%C3%ADpico/1763284416" target="_blank" rel="noopener">Apple Music</a> <a href="https://open.spotify.com/album/1SCf6VWhFGosTYLRlRLBLf" target="_blank" rel="noopener">Spotify</a></p>
+            </div>
+          </li>
+          <li class="item">
+            <p class="year">2018</p>
+            <div>
+              <div class="disc-head"><div class="tapa"><img src="assets/acontece.webp" alt="Tapa de Acontece: primer plano de los botones de un bandoneón, con el nombre de Ramiro Boero y el sello Editorial Charlone." width="1000" height="1412" loading="lazy"></div><h3>Acontece</h3></div>
+              <p>Bandoneón solo: la mirada de un músico de tango sobre la música brasileña. Colección El Arte del Bandoneón, Editorial Charlone. Su sitio lo fecha en 2018; en las plataformas aparece el 1 de diciembre de 2017 (Epsa Music).</p>
+              <p class="plataformas"><a href="https://music.apple.com/us/album/acontece/1321832341" target="_blank" rel="noopener">Apple Music</a> <a href="https://open.spotify.com/album/2gT7gftc4y7zwQZ9pk9Kmm" target="_blank" rel="noopener">Spotify</a></p>
+            </div>
+          </li>
+          <li class="item">
+            <p class="year">2012</p>
+            <div>
+              <h3>Tres Expresiones Porteñas</h3>
+              <p>Música para trío de tango y orquesta de cuerdas. Recibió el Primer Premio del Fondo Nacional de las Artes en 2012.</p>
+              <p class="plataformas"><a href="https://music.apple.com/us/album/tres-expresiones-porte%C3%B1as/581625495" target="_blank" rel="noopener">Apple Music</a> <a href="https://open.spotify.com/album/4M3KSuo6sWsRuXP9plccVl" target="_blank" rel="noopener">Spotify</a></p>
+            </div>
+          </li>
+          <li class="item">
+            <p class="year">2008</p>
+            <div>
+              <h3>Tangología</h3>
+              <p>Primer disco del trío con Juan Pablo Gallardo y Manuel Gómez, según su sitio (en las plataformas figura 2012).</p>
+              <p class="plataformas"><a href="https://music.apple.com/us/album/tangolog%C3%ADa/581282670" target="_blank" rel="noopener">Apple Music</a> <a href="https://open.spotify.com/album/3cXDJdvD55C82t5cOcik8L" target="_blank" rel="noopener">Spotify</a></p>
+            </div>
+          </li>
+        </ul>
+        <p class="participo">También participó en discos de Ariel Ardit, Bernardo Monk, Plácido Domingo (<em>Songs</em>, 2012), Leopoldo Federico junto a El Arranque, y de la Orquesta Escuela de Tango Emilio Balcarce, entre otros, según la discografía de su sitio.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="fotos" id="fotos">
+    <div class="wrap-wide">
+      <h2 class="h2">Fotos y video</h2>
+      <div class="mosaic">
+        <figure class="wide">
+          <img src="assets/retrato-espacio.webp" alt="Ramiro Boero sentado, mira el bandoneón abierto sobre las rodillas, fondo gris oscuro." width="1600" height="1066" loading="lazy">
+        </figure>
+        <figure>
+          <img src="assets/retrato.webp" alt="Retrato de perfil de Ramiro Boero con el bandoneón, saco gris y camisa blanca." width="800" height="800" loading="lazy">
+        </figure>
+        <figure>
+          <img src="assets/estudio-mesa.webp" alt="Ramiro Boero en un estudio, inclinado sobre una consola de grabación y una partitura." width="1600" height="1101" loading="lazy">
+          <figcaption>© Anita Kalikies</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/estudio-sala.webp" alt="Ramiro Boero en una sala de grabación, frente a un atril, junto a un músico de cabello blanco." width="1600" height="1101" loading="lazy">
+          <figcaption>© Anita Kalikies</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/duo.webp" alt="Foto en blanco y negro de Ramiro Boero y otro bandoneonista, cada uno con su instrumento, frente a un piano." width="900" height="600" loading="lazy">
+        </figure>
+      </div>
+
+      <div class="video">
+        <h3>Chiqué, en el Festival de Tango</h3>
+        <p>El debut de Ramiro Boero Orquesta en el Festival de Tango de Buenos Aires, el 12 de agosto de 2018. Video publicado en su canal de YouTube y en su sitio.</p>
+        <div class="embed">
+          <img class="poster" src="assets/chique-thumb.webp" alt="Miniatura del video de Chiqué, Ramiro Boero Orquesta en el Festival de Tango de Buenos Aires." width="1280" height="720" loading="lazy">
+          <iframe src="https://www.youtube-nocookie.com/embed/n3yXe4XaQ3Q" title="Ramiro Boero Orquesta — Chiqué, Festival de Tango de Buenos Aires 2018" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"></iframe>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="contacto" id="contacto">
+    <div class="wrap">
+      <h2 class="h2">Contacto</h2>
+      <p class="lead">Para fechas, prensa o una consulta, el mail que publica es info@ramiroboero.com. No figura un teléfono ni un WhatsApp en su sitio.</p>
+      <a class="btn btn-lg" href="mailto:info@ramiroboero.com?subject=Consulta%20por%20fechas">Escribime a info@ramiroboero.com</a>
+      <p class="contacto-mail"><a href="mailto:info@ramiroboero.com">info@ramiroboero.com</a> · Buenos Aires, Argentina</p>
+      <div class="redes" aria-label="Redes y plataformas">
+        <a href="https://www.instagram.com/ramiro_boero/" target="_blank" rel="noopener">Instagram</a>
+        <a href="https://www.facebook.com/ramiro.boero.3" target="_blank" rel="noopener">Facebook</a>
+        <a href="https://www.youtube.com/channel/UCjsYmO8rkKEhdiIh62iNMjQ" target="_blank" rel="noopener">YouTube</a>
+        <a href="https://open.spotify.com/artist/06yGc3ObG7hzni93vyv6Gb" target="_blank" rel="noopener">Spotify</a>
+        <a href="https://music.apple.com/ar/artist/ramiro-boero/172099130" target="_blank" rel="noopener">Apple Music</a>
+        <a href="https://ramiroboero.com/" target="_blank" rel="noopener">Sitio actual</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <b>Ramiro Boero</b>
+    <span>Demo LevelUp, no indexada. Foto de estudio: © Anita Kalikies.</span>
+  </div>
+</footer>
+</body>
+</html>
