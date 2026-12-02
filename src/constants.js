@@ -53,6 +53,7 @@ export const DEMO_URLS = {
   'podologa-rosalia-olszak': 'https://santiagoasdf.github.io/faro/demos/podologa-rosalia-olszak/',
   'ahl-service-tecnico': 'https://santiagoasdf.github.io/ahl-service-tecnico/',
   'ramiro-boero': 'https://santiagoasdf.github.io/faro/demos/ramiro-boero/',
+  'marqueria-parque-chacabuco-caba': 'https://santiagoasdf.github.io/faro/demos/marqueria-parque-chacabuco-caba/',
 };
 
 /** Demos alojadas en Faro que tienen PDF (web 1440 y mobile 390): <slug>/<slug>-desktop.pdf y -mobile.pdf. */
