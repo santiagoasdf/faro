@@ -262,6 +262,13 @@ const realApi = {
   agregarNota: (fila) =>
     q((c) => c.from('crm_notas').insert(fila).select('id,texto,autor_email,created_at').single()),
   borrarNota: (id) => alMenosUna(q((c) => c.from('crm_notas').delete().eq('id', id).select('id'))),
+  finalizarTarea: (id) =>
+    q((c) => c.rpc('crm_finalizar_tarea', { p_seguimiento_id: id })),
+  tareasHechas: (id) =>
+    q((c) => c.from('seguimiento_tareas_hechas')
+      .select('id,accion,fecha_accion,hecha_en,hecha_por,fuente,proxima_accion,proxima_fecha')
+      .eq('seguimiento_id', id)
+      .order('hecha_en', { ascending: false })),
 
   /**
    * Eventos de v_calendario (SELECT only).

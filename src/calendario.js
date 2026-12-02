@@ -130,14 +130,15 @@ export function tareasDesdeListas(pipeline, seguimiento) {
   }
   for (const l of seguimiento || []) {
     if (!l.activo) continue;
+    const hecha = !!l.proxima_hecha;
     items.push({
       tipo: 'l',
       id: l.id,
       titulo: l.empresa,
       sub: [l.contacto, l.pais].filter(Boolean).join(', '),
-      accion: l.proxima_accion || '',
-      fecha: l.proxima_fecha ? String(l.proxima_fecha).slice(0, 10) : null,
-      vencido: !!l.vencido,
+      accion: hecha ? '' : (l.proxima_accion || ''),
+      fecha: (!hecha && l.proxima_fecha) ? String(l.proxima_fecha).slice(0, 10) : null,
+      vencido: !hecha && !!l.vencido,
       area: l.grupo || '',
       origen: origenLead(l),
       responsable_email: l.responsable_email || null,

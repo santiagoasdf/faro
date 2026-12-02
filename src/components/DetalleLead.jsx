@@ -7,6 +7,7 @@ import { cuando, fechaHora } from '../format.js';
 import { EnlacesFaro } from './EnlacesFaro.jsx';
 import { FormNota, Historial } from './Historial.jsx';
 import { SelectResponsable } from './Responsable.jsx';
+import { FinalizarTarea } from './FinalizarTarea.jsx';
 import { Cargando, Icon, mensajeError, toast } from './ui.jsx';
 
 function RelatoCele({ lead: l }) {
@@ -55,12 +56,14 @@ export function DetalleLead({ lead: l, ctx, onCerrar }) {
   const [v, setV] = useState(() => valoresDe(l));
   const [guardando, setGuardando] = useState(false);
   const [notas, setNotas] = useState(null);
+  const [tareas, setTareas] = useState(null);
   const [error, setError] = useState('');
   const [formNota, setFormNota] = useState(false);
 
   const cargar = () => {
     setError('');
     api.notasLead(l.id).then(setNotas).catch((e) => setError(mensajeError(e, 'cargar las notas')));
+    api.tareasHechas(l.id).then(setTareas).catch(() => setTareas([]));
   };
   useEffect(cargar, [l.id]);
 
@@ -157,6 +160,22 @@ export function DetalleLead({ lead: l, ctx, onCerrar }) {
                   onInput={(e) => setV({ ...v, proxima_fecha: e.currentTarget.value })} />
               </label>
             </div>
+            {ctx.puedeEditar && (
+              <div class="finalizar-en-detalle">
+                <FinalizarTarea
+                  lead={l}
+                  ctx={ctx}
+                  onEmpezo={() => {
+                    setV((prev) => ({ ...prev, proxima_accion: '', proxima_fecha: '' }));
+                    api.tareasHechas(l.id).then(setTareas).catch(() => setTareas([]));
+                  }}
+                  onListo={() => {
+                    setV((prev) => ({ ...prev, proxima_accion: '', proxima_fecha: '' }));
+                    api.tareasHechas(l.id).then(setTareas).catch(() => setTareas([]));
+                  }}
+                />
+              </div>
+            )}
             {puedeResponsable(l) ? (
               <SelectResponsable
                 valor={v.responsable_email}
@@ -213,7 +232,7 @@ export function DetalleLead({ lead: l, ctx, onCerrar }) {
           ) : !notas ? (
             <Cargando texto="Cargando notas…" />
           ) : (
-            <Historial notas={notas} vacio="Todavía no hay notas sobre este lead." miEmail={ctx.yo?.email} nombreDe={ctx.nombreDe} onBorrarNota={borrarNota} />
+            <Historial notas={notas} tareas={tareas || []} vacio="Todavía no hay notas ni tareas hechas sobre este lead." miEmail={ctx.yo?.email} nombreDe={ctx.nombreDe} onBorrarNota={borrarNota} />
           )}
         </section>
       </div>

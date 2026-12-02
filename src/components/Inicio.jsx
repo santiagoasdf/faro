@@ -1,11 +1,13 @@
-import { useMemo } from 'preact/hooks';
+import { useMemo, useState } from 'preact/hooks';
 import { GRUPOS, origenLead } from '../constants.js';
 import { cuando, fechaCorta, haceCuanto, hoyBA, hoyLargo, numero, plural, primerNombre } from '../format.js';
 import { Icon, Vacio } from './ui.jsx';
+import { FinalizarTarea } from './FinalizarTarea.jsx';
 import { filtrarSeguimiento } from './Seguimiento.jsx';
 
 export function Inicio({ ctx }) {
   const { seguimiento, filtrosSeg, yo, usuarios, abrir, ir, nombreDe } = ctx;
+  const [finalizandoId, setFinalizandoId] = useState(null);
   const hoy = hoyBA();
   const perfil = filtrosSeg.perfil;
   const leads = useMemo(
@@ -17,8 +19,9 @@ export function Inicio({ ctx }) {
     const items = [];
     for (const l of leads) {
       if (l.vencido || l.proxima_fecha === hoy) {
+        if (l.proxima_hecha) continue;
         items.push({
-          tipo: 'l', id: l.id, titulo: l.empresa, sub: l.contacto, accion: l.proxima_accion,
+          tipo: 'l', id: l.id, lead: l, titulo: l.empresa, sub: l.contacto, accion: l.proxima_accion,
           fecha: l.proxima_fecha, vencido: l.vencido, urgente: l.urgente, origen: origenLead(l),
         });
       }
@@ -27,6 +30,16 @@ export function Inicio({ ctx }) {
   }, [leads, hoy]);
 
   const vencidos = paraHoy.filter((x) => x.vencido).length;
+
+  const listaHoy = useMemo(() => {
+    if (!finalizandoId || paraHoy.some((x) => x.id === finalizandoId)) return paraHoy;
+    const l = leads.find((x) => x.id === finalizandoId);
+    if (!l) return paraHoy;
+    return [...paraHoy, {
+      tipo: 'l', id: l.id, lead: l, titulo: l.empresa, sub: l.contacto, accion: l.proxima_accion,
+      fecha: l.proxima_fecha, vencido: false, urgente: l.urgente, origen: origenLead(l),
+    }];
+  }, [paraHoy, finalizandoId, leads]);
 
   const grupos = useMemo(() => {
     const c = Object.fromEntries(GRUPOS.map((g) => [g.key, { total: 0, vencidos: 0 }]));
@@ -72,27 +85,30 @@ export function Inicio({ ctx }) {
             </p>
           )}
         </div>
-        {paraHoy.length === 0 ? (
+        {listaHoy.length === 0 ? (
           <Vacio titulo="Nada vencido ni agendado para hoy.">
             Buen momento para avanzar los leads o agendar próximos pasos.
           </Vacio>
         ) : (
           <ul class="lista-hoy">
-            {paraHoy.map((x) => (
+            {listaHoy.map((x) => (
               <li key={x.tipo + x.id}>
-                <button class={`fila-hoy${x.vencido ? ' es-vencido' : ''}`} onClick={() => abrir(x.tipo, x.id)}>
-                  <span class="fila-hoy-tipo">{x.origen}</span>
-                  <span class="fila-hoy-cuerpo">
-                    <span class="fila-hoy-titulo">
-                      {x.titulo}
-                      {x.urgente && <span class="chip chip-urgente">Urgente</span>}
+                <div class={`fila-hoy-caja${x.vencido ? ' es-vencido' : ''}${finalizandoId === x.id ? ' esta-finalizando' : ''}`}>
+                  <button class="fila-hoy" onClick={() => abrir(x.tipo, x.id)}>
+                    <span class="fila-hoy-tipo">{x.origen}</span>
+                    <span class="fila-hoy-cuerpo">
+                      <span class="fila-hoy-titulo">
+                        {x.titulo}
+                        {x.urgente && <span class="chip chip-urgente">Urgente</span>}
+                      </span>
+                      <span class="fila-hoy-accion">{x.accion || 'Sin próxima acción escrita'}</span>
                     </span>
-                    <span class="fila-hoy-accion">{x.accion || 'Sin próxima acción escrita'}</span>
-                  </span>
-                  <span class="fila-hoy-fecha">
-                    {x.vencido ? <><Icon name="alerta" size={14} /> {cuando(x.fecha)}</> : 'Hoy'}
-                  </span>
-                </button>
+                    <span class="fila-hoy-fecha">
+                      {x.vencido ? <><Icon name="alerta" size={14} /> {cuando(x.fecha)}</> : 'Hoy'}
+                    </span>
+                  </button>
+                  <FinalizarTarea lead={x.lead} ctx={ctx} onEmpezo={() => setFinalizandoId(x.id)} onListo={() => setFinalizandoId(null)} />
+                </div>
               </li>
             ))}
           </ul>

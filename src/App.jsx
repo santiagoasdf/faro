@@ -46,7 +46,7 @@ function derivarLead(l) {
   return {
     ...l,
     grupo_orden: grupoOrden(l.grupo),
-    vencido: !!l.activo && !!l.proxima_fecha && l.proxima_fecha < hoyBA(),
+    vencido: !!l.activo && !l.proxima_hecha && !!l.proxima_fecha && l.proxima_fecha < hoyBA(),
   };
 }
 
@@ -256,6 +256,24 @@ export function App() {
     }
   }, []);
 
+  const finalizarTarea = useCallback(async (id) => {
+    const antes = seguimiento?.find((l) => l.id === id);
+    if (!antes) return false;
+    setSeguimiento((lista) => lista?.map((l) => (l.id === id
+      ? derivarLead({ ...l, proxima_accion: null, proxima_fecha: null, proxima_hecha: false, proxima_hecha_en: null })
+      : l)));
+    try {
+      await api.finalizarTarea(id);
+      toast('Tarea finalizada');
+      await refrescarLead(id);
+      return true;
+    } catch (e) {
+      setSeguimiento((lista) => lista?.map((l) => (l.id === id ? antes : l)));
+      toast(mensajeError(e, 'finalizar la tarea'), 'error');
+      return false;
+    }
+  }, [seguimiento, refrescarLead]);
+
   const editarLead = useCallback(async (id, patch, okTexto = 'Guardado') => {
     const antes = seguimiento?.find((l) => l.id === id);
     if (!antes) return false;
@@ -348,10 +366,10 @@ export function App() {
   const ctx = useMemo(() => ({
     yo, usuarios, nombreDe, pipeline, seguimiento, filtrosSeg, setFiltrosSeg,
     colActiva, setColActiva, ir, abrir, moverNegocio, editarNegocio, refrescarNegocio,
-    editarLead, refrescarLead, crearNegocio, crearLead,
+    editarLead, finalizarTarea, refrescarLead, crearNegocio, crearLead,
     decisoresPorNegocio, actualizarDecisores, puedeEditar,
   }), [yo, usuarios, nombreDe, pipeline, seguimiento, filtrosSeg, setFiltrosSeg, colActiva, ir, abrir,
-    moverNegocio, editarNegocio, refrescarNegocio, editarLead, refrescarLead, crearNegocio, crearLead,
+    moverNegocio, editarNegocio, refrescarNegocio, editarLead, finalizarTarea, refrescarLead, crearNegocio, crearLead,
     decisoresPorNegocio, actualizarDecisores, puedeEditar]);
 
   // ---------- Render ----------

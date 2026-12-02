@@ -805,6 +805,45 @@ input[aria-invalid='true'] {
 .fila-hoy.es-vencido .fila-hoy-fecha {
   color: var(--danger);
 }
+
+.fila-hoy-caja {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: start;
+}
+.fila-hoy-caja .fila-hoy {
+  width: auto;
+  min-width: 0;
+}
+.fila-hoy-caja .btn-finalizar {
+  margin: 10px 16px 10px 0;
+  align-self: center;
+  white-space: nowrap;
+}
+.fila-hoy-caja .form-proxima-tarea {
+  grid-column: 1 / -1;
+  padding: 0 16px 14px;
+  display: grid;
+  gap: 10px;
+}
+.form-proxima-titulo {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+.form-proxima-titulo span {
+  font-weight: 500;
+  color: var(--muted);
+}
+.finalizar-en-detalle {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+.finalizar-en-detalle .form-proxima-tarea {
+  width: 100%;
+}
+.hito-tarea .hito-icono { color: var(--accent); }
 .fila-mov {
   grid-template-columns: 1fr auto;
 }
