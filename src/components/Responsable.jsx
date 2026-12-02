@@ -1,6 +1,6 @@
 import { PERSONAS, personaDeEmail } from '../calendario.js';
 
-/** Picker Santi / Guido. No usa el `perfil` de campaña. */
+/** Picker Santi / Guido / Federico. No usa el `perfil` de campaña. */
 export function SelectResponsable({ valor, onCambiar, id, disabled }) {
   const actual = personaDeEmail(valor)?.email || '';
   return (

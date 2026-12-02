@@ -56,7 +56,7 @@ export function baldeProxima(fechaIso, hoy = hoyBA()) {
   return 'mas_adelante';
 }
 
-/** Santi y Guido: 4 mails de login → 2 personas. No usar el `perfil` de campaña. */
+/** Santi, Guido y Federico: mails de login → personas. No usar el `perfil` de campaña. */
 export const PERSONAS = [
   {
     key: 'santi',
@@ -69,6 +69,12 @@ export const PERSONAS = [
     nombre: 'Guido',
     email: 'guidolosardo@levelup.cloud',
     emails: ['guidolosardo@levelup.cloud', 'glosardo@levelupsc.cloud', 'guido@levelupsc.io'],
+  },
+  {
+    key: 'federico',
+    nombre: 'Federico',
+    email: 'federico@levelupsc.cloud',
+    emails: ['federico@levelupsc.cloud'],
   },
 ];
 
