@@ -88,19 +88,32 @@ export function App() {
   }, []);
 
   // ---------- Carga ----------
+  // Si una recarga devuelve listas vacías (JWT vencido / RLS sin user_id, 200 con 0 filas),
+  // no pisamos lo que ya se ve en pantalla. En la primera carga, eso es un error, no un CRM vacío.
   const cargarDatos = useCallback(async (silencioso = false, { primera = false } = {}) => {
     if (!silencioso) setErrorCarga('');
     setActualizando(true);
     try {
       // Las lecturas van acá, nunca antes de que el caller haya visto esUsuario() === true.
       const { pipeline: p, seguimiento: s, usuarios: u, decisores: dec } = await api.cargarListas({
-        reintentarSiVacio: primera,
+        reintentarSiVacio: true,
       });
-      setDecisores(dec || []);
-      setPipeline(p || []);
-      setSeguimiento(s || []);
-      setUsuarios(Object.fromEntries((u || []).map((x) => [x.email, x.nombre])));
-      setRoles(Object.fromEntries((u || []).map((x) => [String(x.email || '').toLowerCase(), x.rol])));
+      const vacio = (x) => !Array.isArray(x) || x.length === 0;
+      // usuarios nunca debería venir vacío si el mail está en la allowlist: es señal de lectura fallida.
+      const lecturaFallida = vacio(u) || (vacio(p) && vacio(s));
+      if (lecturaFallida) {
+        if (primera) {
+          setErrorCarga('No pudimos cargar los datos. Probá de nuevo.');
+          return;
+        }
+        toast('No pudimos actualizar los datos. Se mantienen los que ya estaban.', 'error');
+        return;
+      }
+      setDecisores((prev) => (!vacio(dec) ? dec : (Array.isArray(prev) && prev.length ? prev : (dec || []))));
+      setPipeline((prev) => (!vacio(p) ? p : (Array.isArray(prev) && prev.length ? prev : (p || []))));
+      setSeguimiento((prev) => (!vacio(s) ? s : (Array.isArray(prev) && prev.length ? prev : (s || []))));
+      setUsuarios(Object.fromEntries(u.map((x) => [x.email, x.nombre])));
+      setRoles(Object.fromEntries(u.map((x) => [String(x.email || '').toLowerCase(), x.rol])));
       ultimaCarga.current = Date.now();
     } catch (e) {
       if (e?.name !== 'SesionVencida') {

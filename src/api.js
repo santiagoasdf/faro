@@ -43,7 +43,7 @@ async function q(build) {
   };
   let res = await correr();
   if (esErrorDeAuth(res)) {
-    await neon().auth.getSession().catch(() => null);
+    await refrescarSesion({ forzar: true });
     res = await correr();
     if (esErrorDeAuth(res)) {
       window.dispatchEvent(new Event('crm:sesion-vencida'));
@@ -120,8 +120,10 @@ async function alMenosUna(promesa) {
  * Por eso no podemos exigir leer el JWT; sí podemos refrescar la sesión
  * y reintentar el RPC.
  */
-async function refrescarSesion() {
-  await neon().auth.getSession().catch(() => null);
+async function refrescarSesion({ forzar = false } = {}) {
+  // forceFetch pide un get-session de red (header X-Force-Fetch). El SDK
+  // igual puede servir la sesión cacheada si el JWT todavía no venció.
+  await neon().auth.getSession(forzar ? { forceFetch: true } : undefined).catch(() => null);
 }
 
 const realApi = {
@@ -183,25 +185,30 @@ const realApi = {
         .order('empresa'),
     ),
   /**
-   * Carga las tres listas. Si reintentarSiVacio y pipeline o seguimiento
-   * vienen vacíos (carrera típica: 200 con 0 filas porque el JWT todavía
-   * no estaba en esa request), espera un poco, refresca la sesión y
-   * reintenta una vez las que vinieron vacías.
+   * Carga las tres listas. Siempre renueva la sesión antes de leer.
+   * Si reintentarSiVacio y alguna lista viene vacía (200 con 0 filas:
+   * JWT vencido o auth.user_id() vacío, RLS filtra todo sin devolver error),
+   * espera, fuerza un get-session y reintenta las que vinieron vacías.
    * Llamar recién después de que esUsuario() dio true.
    */
-  async cargarListas({ reintentarSiVacio = false } = {}) {
+  async cargarListas({ reintentarSiVacio = true } = {}) {
     const leer = () => Promise.all([this.pipeline(), this.seguimiento(), this.usuarios()]);
+    const vacio = (x) => !Array.isArray(x) || x.length === 0;
+    const sospechoso = (p, s, u) => vacio(u) || vacio(p) || vacio(s);
+    await refrescarSesion();
     let [pipeline, seguimiento, usuarios] = await leer();
     // Los decisores no son críticos: si falla la lectura, la app sigue sin ellos.
     const decisores = await this.decisores().catch(() => []);
-    const vacio = (x) => !Array.isArray(x) || x.length === 0;
-    if (reintentarSiVacio && (vacio(pipeline) || vacio(seguimiento))) {
-      await new Promise((r) => setTimeout(r, 400));
-      await refrescarSesion();
-      const otra = await leer();
-      if (vacio(pipeline)) pipeline = otra[0];
-      if (vacio(seguimiento)) seguimiento = otra[1];
-      if (vacio(usuarios)) usuarios = otra[2];
+    if (reintentarSiVacio && sospechoso(pipeline, seguimiento, usuarios)) {
+      for (const ms of [400, 900]) {
+        if (!sospechoso(pipeline, seguimiento, usuarios)) break;
+        await new Promise((r) => setTimeout(r, ms));
+        await refrescarSesion({ forzar: true });
+        const otra = await leer();
+        if (vacio(pipeline)) pipeline = otra[0];
+        if (vacio(seguimiento)) seguimiento = otra[1];
+        if (vacio(usuarios)) usuarios = otra[2];
+      }
     }
     return { pipeline, seguimiento, usuarios, decisores };
   },
