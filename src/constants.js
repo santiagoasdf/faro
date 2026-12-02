@@ -47,17 +47,14 @@ export const ESTADO_INTERACCION = {
 
 /** URLs de demos publicadas, por slug. Preferimos demos.url_publicada (demo_url en v_pipeline). */
 export const DEMO_URLS = {
-  'kinesio-urquiza': 'https://santiagoasdf.github.io/faro/demos/kinesio-urquiza/',
   'afinador-pianos-morita': 'https://santiagoasdf.github.io/faro/demos/afinador-pianos-morita/',
-  'leonardo-gonzalez-reparaciones': 'https://santiagoasdf.github.io/faro/demos/leonardo-gonzalez-reparaciones/',
-  'podologa-rosalia-olszak': 'https://santiagoasdf.github.io/faro/demos/podologa-rosalia-olszak/',
   'ahl-service-tecnico': 'https://santiagoasdf.github.io/ahl-service-tecnico/',
   'ramiro-boero': 'https://santiagoasdf.github.io/faro/demos/ramiro-boero/',
   'marqueria-parque-chacabuco-caba': 'https://santiagoasdf.github.io/faro/demos/marqueria-parque-chacabuco-caba/',
 };
 
 /** Demos alojadas en Faro que tienen PDF (web 1440 y mobile 390): <slug>/<slug>-desktop.pdf y -mobile.pdf. */
-export const DEMOS_CON_PDF = ['kinesio-urquiza', 'afinador-pianos-morita', 'leonardo-gonzalez-reparaciones', 'podologa-rosalia-olszak', 'ramiro-boero'];
+export const DEMOS_CON_PDF = ['afinador-pianos-morita', 'ramiro-boero'];
 const BASE_DEMOS = 'https://santiagoasdf.github.io/faro/demos';
 export function urlsPdf(n) {
   const s = n?.slug;
