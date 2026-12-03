@@ -17,7 +17,7 @@ export const ETAPAS_CERRADAS = ['ganado', 'descartado', 'perdido'];
 export const GRUPOS = [
   { key: 'Caliente', orden: 1, color: '#c2410c' },
   { key: 'Nos toca', orden: 2, color: '#0b6e4f' },
-  { key: 'Presupuesto enviado', orden: 3, color: '#0d7a58' },
+  { key: 'Presupuesto enviado', orden: 3, color: '#14868f' },
   { key: 'Esperando', orden: 4, color: '#3b63c4' },
   { key: 'Sin respuesta', orden: 5, color: '#7a8597' },
   { key: 'Excluido', orden: 9, color: '#b4bac4' },

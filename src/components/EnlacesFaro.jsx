@@ -9,7 +9,7 @@ export function EnlacesFaro({ item, class: cls = '' }) {
   return (
     <span class={`enlaces-faro ${cls}`} onClick={(e) => e.stopPropagation()}>
       {cele && (
-        <a class="enlace-faro enlace-celebe" href={cele} target="_blank" rel="noopener noreferrer" title="Abrir la ficha en cele.be">
+        <a class="enlace-faro enlace-celebe" href={cele} target="_blank" rel="noopener noreferrer" title="Abrir la ficha en cele.be" aria-label={`Ver en cele.be: ${item.empresa || item.nombre || item.titulo || 'ficha'} (se abre en otra pestaña)`}>
           <Icon name="externo" size={14} />
           <span>Ver en cele.be</span>
         </a>

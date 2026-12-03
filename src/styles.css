@@ -20,7 +20,7 @@
 
   --g-caliente: #c2410c;
   --g-nostoca: #0b6e4f;
-  --g-presupuesto: #0d7a58;
+  --g-presupuesto: #14868f;
   --g-esperando: #3b63c4;
   --g-sinresp: #7a8597;
   --g-excluido: #b4bac4;
@@ -560,7 +560,7 @@ input[aria-invalid='true'] {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  height: 36px;
+  height: 44px;
   padding: 0 8px;
   margin-right: 2px;
   border-radius: var(--r-s);
@@ -572,6 +572,13 @@ input[aria-invalid='true'] {
 }
 .nav-monitoreo-lu {
   display: none;
+}
+/* Donde no entra el texto queda el ícono (el nombre va en aria-label). */
+@media (max-width: 374.98px), (min-width: 900px) and (max-width: 1179.98px) {
+  .nav-monitoreo-texto,
+  .nav-monitoreo-ext {
+    display: none;
+  }
 }
 .nav-top {
   display: none;
@@ -975,7 +982,7 @@ input[aria-invalid='true'] {
 .grupo-tile:nth-child(2n) {
   border-right: 0;
 }
-.grupo-tile:nth-child(n + 3) {
+.grupo-tile:nth-child(n + 5) {
   border-bottom: 0;
 }
 .grupo-num {
@@ -1110,28 +1117,61 @@ input[aria-invalid='true'] {
   box-shadow: inset 0 0 0 2px var(--c);
   border-radius: var(--r-l);
 }
-.tablero.es-arrastrando {
-  display: flex;
-  gap: 12px;
-  overflow-x: auto;
-  margin: 0 -16px;
-  padding: 2px 16px 16px;
-  min-height: 52vh;
+/* Solo mobile: ahí se ve una columna por vez y al arrastrar se abre el tablero entero.
+   En escritorio no puede aplicar: achicaba las columnas en pleno arrastre y las corría de lugar. */
+@media (max-width: 899.98px) {
+  .tablero.es-arrastrando {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    margin: 0 -16px;
+    padding: 2px 16px 16px;
+    min-height: 52vh;
+  }
+  .tablero.es-arrastrando .columna,
+  .tablero.es-arrastrando .columna.activa {
+    flex: 0 0 min(78vw, 300px);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    background: #e9edf2;
+    border-radius: var(--r-l);
+  }
+  .tablero.es-arrastrando .columna-cabeza {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 14px 10px;
+  }
+  .tablero.es-arrastrando .columna-cabeza h2 {
+    flex: 1;
+    min-width: 0;
+    font-size: 0.9375rem;
+    font-weight: 700;
+  }
+  .tablero.es-arrastrando .columna-paso {
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    background: var(--c);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+  .tablero.es-arrastrando .columna-n {
+    color: var(--muted);
+    font-size: 0.875rem;
+    font-weight: 700;
+  }
+  .tablero.es-arrastrando .columna-lista {
+    padding: 0 8px 10px;
+  }
 }
-.tablero.es-arrastrando .columna,
-.tablero.es-arrastrando .columna.activa {
-  flex: 0 0 260px;
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  background: #e9edf2;
-  border-radius: var(--r-l);
-}
-.tablero.es-arrastrando .columna-cabeza {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 12px 14px 10px;
+/* Después de las reglas de arriba, para que el destino siempre se vea pintado. */
+.tablero.es-arrastrando .columna.es-destino {
+  background: color-mix(in srgb, var(--c) 16%, #fff);
 }
 .columna-cabeza {
   display: none;
@@ -1166,7 +1206,26 @@ body.kanban-arrastrando {
   cursor: grabbing;
   user-select: none;
   -webkit-user-select: none;
-  overflow: hidden;
+}
+body.kanban-arrastrando * {
+  cursor: grabbing !important;
+}
+@media (pointer: coarse) {
+  /* Que la pulsación larga arrastre en vez de seleccionar texto o abrir el menú de iOS. */
+  .es-arrastrable {
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+}
+/* La tarjeta recorta lo que sobresale: el foco va por adentro. */
+.tarjeta-abrir:focus-visible,
+.tarjeta-lead .lead:focus-visible {
+  outline-offset: -3px;
+  border-radius: var(--r-m);
+}
+.select-etapa.es-compacto select:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--focus);
 }
 .kanban-fantasma {
   position: fixed;
@@ -1382,6 +1441,24 @@ summary.grupo-cabeza {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* En el tablero cada lead es una tarjeta, igual que en Páginas web. */
+.columna-lista.leads {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.columna-lista.leads > .tarjeta-lead {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-m);
+  box-shadow: var(--sh-1);
+  overflow: hidden;
+}
+.columna-lista.leads > .tarjeta-lead.es-vencido {
+  border-color: #f0b7b2;
 }
 
 /* ---------- Panel de detalle ---------- */
@@ -1821,14 +1898,15 @@ summary.grupo-cabeza {
   .grupos {
     grid-template-columns: repeat(3, 1fr);
   }
-  .grupo-tile {
-    border-bottom: 0;
-  }
+  /* Cinco grupos en tres columnas: línea entre filas, sin línea al final de cada fila. */
   .grupo-tile:nth-child(2n) {
     border-right: 1px solid var(--line);
   }
-  .grupo-tile:last-child {
+  .grupo-tile:nth-child(3n) {
     border-right: 0;
+  }
+  .grupo-tile:nth-child(n + 4) {
+    border-bottom: 0;
   }
   .acciones-hist {
     display: flex;
@@ -1884,6 +1962,12 @@ summary.grupo-cabeza {
   }
   .cabecera-nombre {
     display: inline;
+  }
+  /* Entre 900 y 1000 px el nombre no entra y empujaba la página de costado. */
+  @media (max-width: 999.98px) {
+    .cabecera-nombre {
+      display: none;
+    }
   }
   .nav-monitoreo {
     height: 38px;
@@ -2015,14 +2099,15 @@ summary.grupo-cabeza {
     height: max(52vh, 460px);
     min-height: 460px;
   }
+  /* Seguimiento no tiene resumen arriba: el tablero llega hasta el pie de la ventana. */
+  .seguimiento .tablero {
+    height: max(460px, calc(100dvh - var(--cab-h) - 250px));
+  }
   .seguimiento {
     display: flex;
     flex-direction: column;
     height: auto;
     min-height: calc(100dvh - var(--cab-h) - 24px);
-  }
-  .grupos {
-    grid-template-columns: repeat(5, 1fr);
   }
   .tabs-etapas {
     display: none;
@@ -2239,6 +2324,10 @@ summary.grupo-cabeza {
 .enlace-pdf { background: var(--surface-2); color: var(--ink-2); }
 .enlaces-detalle { margin-top: 8px; }
 .enlaces-en-lead { margin-top: 0; }
+.enlaces-en-tarjeta { display: flex; padding: 0 12px 10px; }
+@media (pointer: coarse) {
+  .enlace-faro { min-height: 36px; padding: 0 12px; }
+}
 .tarjeta-lead-acciones {
   display: grid;
   gap: 0;
@@ -2614,6 +2703,9 @@ select[aria-invalid='true'] {
 .webs-resumen .lista-hoy,
 .webs-resumen .lista-mov { max-height: 220px; overflow: auto; }
 @media (min-width: 880px) {
+  /* La escalera define el alto: las listas lo aprovechan en vez de cortarse a la mitad. */
+  .webs-resumen .lista-hoy,
+  .webs-resumen .lista-mov { max-height: 370px; }
   .webs-resumen {
     grid-template-columns: minmax(240px, 0.95fr) 1.15fr 1fr;
     align-items: stretch;

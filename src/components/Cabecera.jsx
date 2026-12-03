@@ -42,10 +42,11 @@ export function Cabecera({ vista, nombre, ir, onSalir, onActualizar, actualizand
               target="_blank"
               rel="noopener noreferrer"
               title="Abrir Monitoreo LevelUp en una pestaña nueva"
+              aria-label="Monitoreo LevelUp (se abre en otra pestaña)"
             >
               <Icon name="monitoreo" size={18} />
-              <span>Monitoreo<span class="nav-monitoreo-lu"> LevelUp</span></span>
-              <Icon name="externo" size={13} />
+              <span class="nav-monitoreo-texto">Monitoreo<span class="nav-monitoreo-lu"> LevelUp</span></span>
+              <Icon name="externo" size={13} class="nav-monitoreo-ext" />
             </a>
             <button
               class="btn-icono"

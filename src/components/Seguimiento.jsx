@@ -19,10 +19,10 @@ export function filtrarSeguimiento(lista, f) {
   );
 }
 
-function SelectGrupo({ valor, onCambiar }) {
+function SelectGrupo({ valor, nombre, onCambiar }) {
   return (
     <label class="select-etapa select-grupo es-compacto">
-      <span class="sr-only">Mover a…</span>
+      <span class="sr-only">Mover a… ({nombre})</span>
       <select
         value=""
         onChange={(e) => {
@@ -74,7 +74,7 @@ function FilaLead({ l, abrir, propsArrastre, esArrastrando, puedeEditar, onMover
       </button>
       <div class="tarjeta-lead-acciones">
         <EnlacesFaro item={l} class="enlaces-en-lead" />
-        {puedeEditar && <SelectGrupo valor={l.grupo} onCambiar={(grupo) => onMover(l.id, grupo)} />}
+        {puedeEditar && <SelectGrupo valor={l.grupo} nombre={l.empresa} onCambiar={(grupo) => onMover(l.id, grupo)} />}
       </div>
     </li>
   );

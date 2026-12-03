@@ -7,10 +7,10 @@ import { FormularioNuevoLead } from './FormularioNuevoLead.jsx';
 import { EnlacesFaro } from './EnlacesFaro.jsx';
 import { Icon, Vacio } from './ui.jsx';
 
-export function SelectEtapa({ valor, onCambiar, etiqueta = 'Mover a…', id, compacto }) {
+export function SelectEtapa({ valor, onCambiar, etiqueta = 'Mover a…', id, compacto, nombre }) {
   return (
     <label class={`select-etapa${compacto ? ' es-compacto' : ''}`}>
-      <span class="sr-only">{etiqueta}</span>
+      <span class="sr-only">{nombre ? `${etiqueta} (${nombre})` : etiqueta}</span>
       <select
         id={id}
         value=""
@@ -127,10 +127,11 @@ function Tarjeta({ n, ctx, propsArrastre, esArrastrando }) {
               {n.vencido ? `Vencido ${cuando(n.proxima_fecha)}` : cuando(n.proxima_fecha)}
             </span>
           )}
-          <EnlacesFaro item={n} />
         </span>
       </button>
-      <SelectEtapa valor={n.columna} onCambiar={(etapa) => ctx.moverNegocio(n.id, etapa)} compacto />
+      {/* Fuera del botón: un enlace adentro de un botón no es HTML válido y se pisan los clics. */}
+      <EnlacesFaro item={n} class="enlaces-en-tarjeta" />
+      <SelectEtapa valor={n.columna} nombre={n.nombre} onCambiar={(etapa) => ctx.moverNegocio(n.id, etapa)} compacto />
     </li>
   );
 }
