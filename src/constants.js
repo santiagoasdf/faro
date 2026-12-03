@@ -7,6 +7,7 @@ export const COLUMNAS = [
   { key: 'contactado', label: 'Contactado', color: '#2479B5' },
   { key: 'seguimiento', label: 'En seguimiento', color: '#14868F' },
   { key: 'respondio', label: 'Respondió', color: '#11876A' },
+  { key: 'presupuesto_enviado', label: 'Presupuesto enviado', color: '#0D7A58' },
   { key: 'ganado', label: 'Ganado', color: '#0B6E4F' },
   { key: 'descartado', label: 'Descartado', color: '#A0A6B0' },
 ];
@@ -14,13 +15,14 @@ export const COLUMNA = Object.fromEntries(COLUMNAS.map((c, i) => [c.key, { ...c,
 export const ETAPAS_CERRADAS = ['ganado', 'descartado', 'perdido'];
 
 export const GRUPOS = [
-  { key: 'Caliente', orden: 1 },
-  { key: 'Nos toca', orden: 2 },
-  { key: 'Esperando', orden: 3 },
-  { key: 'Sin respuesta', orden: 4 },
-  { key: 'Excluido', orden: 9 },
+  { key: 'Caliente', orden: 1, color: '#c2410c' },
+  { key: 'Nos toca', orden: 2, color: '#0b6e4f' },
+  { key: 'Presupuesto enviado', orden: 3, color: '#0d7a58' },
+  { key: 'Esperando', orden: 4, color: '#3b63c4' },
+  { key: 'Sin respuesta', orden: 5, color: '#7a8597' },
+  { key: 'Excluido', orden: 9, color: '#b4bac4' },
 ];
-export const grupoOrden = (g) => GRUPOS.find((x) => x.key === g)?.orden ?? 5;
+export const grupoOrden = (g) => GRUPOS.find((x) => x.key === g)?.orden ?? 6;
 
 export const CANALES = [
   { key: 'whatsapp', label: 'WhatsApp' },

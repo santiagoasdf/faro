@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks'
 import { api } from './api.js';
 import { PERFIL_DEFAULT } from './config.js';
 import { filaDecisor, filaLead, filaNegocio, hayDecisor } from './alta.js';
-import { COLUMNA, ETAPAS_CERRADAS, grupoOrden } from './constants.js';
+import { COLUMNA, ETAPAS_CERRADAS, GRUPOS, grupoOrden } from './constants.js';
 import { hoyBA, primerNombre } from './format.js';
 import { Login } from './components/Login.jsx';
 import { Cabecera } from './components/Cabecera.jsx';
@@ -290,6 +290,12 @@ export function App() {
     }
   }, [seguimiento, refrescarLead]);
 
+  const moverLead = useCallback((id, grupo) => {
+    const l = seguimiento?.find((x) => x.id === id);
+    if (!l || l.grupo === grupo || !GRUPOS.some((g) => g.key === grupo)) return;
+    return editarLead(id, { grupo }, `Movido a ${grupo}`);
+  }, [seguimiento, editarLead]);
+
   const crearNegocio = useCallback(async (form) => {
     const fila = filaNegocio(form, {
       slugs: (pipeline || []).map((n) => n.slug),
@@ -366,10 +372,10 @@ export function App() {
   const ctx = useMemo(() => ({
     yo, usuarios, nombreDe, pipeline, seguimiento, filtrosSeg, setFiltrosSeg,
     colActiva, setColActiva, ir, abrir, moverNegocio, editarNegocio, refrescarNegocio,
-    editarLead, finalizarTarea, refrescarLead, crearNegocio, crearLead,
+    editarLead, moverLead, finalizarTarea, refrescarLead, crearNegocio, crearLead,
     decisoresPorNegocio, actualizarDecisores, puedeEditar,
   }), [yo, usuarios, nombreDe, pipeline, seguimiento, filtrosSeg, setFiltrosSeg, colActiva, ir, abrir,
-    moverNegocio, editarNegocio, refrescarNegocio, editarLead, finalizarTarea, refrescarLead, crearNegocio, crearLead,
+    moverNegocio, editarNegocio, refrescarNegocio, editarLead, moverLead, finalizarTarea, refrescarLead, crearNegocio, crearLead,
     decisoresPorNegocio, actualizarDecisores, puedeEditar]);
 
   // ---------- Render ----------

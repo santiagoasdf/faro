@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { FantasmaKanban, usarArrastreKanban } from '../kanbanArrastre.jsx';
 import { GRUPOS } from '../constants.js';
 import { cuando, fechaHoraCorta, norm, numero } from '../format.js';
 import { FormularioNuevoLead } from './FormularioNuevoLead.jsx';
@@ -18,9 +19,34 @@ export function filtrarSeguimiento(lista, f) {
   );
 }
 
-function FilaLead({ l, abrir }) {
+function SelectGrupo({ valor, onCambiar }) {
   return (
-    <li>
+    <label class="select-etapa select-grupo es-compacto">
+      <span class="sr-only">Mover a…</span>
+      <select
+        value=""
+        onChange={(e) => {
+          const v = e.currentTarget.value;
+          e.currentTarget.value = '';
+          if (v) onCambiar(v);
+        }}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <option value="" disabled>Mover a…</option>
+        {GRUPOS.filter((g) => g.key !== valor).map((g) => (
+          <option key={g.key} value={g.key}>{g.key}</option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+function FilaLead({ l, abrir, propsArrastre, esArrastrando, puedeEditar, onMover }) {
+  return (
+    <li
+      class={`tarjeta-lead${l.vencido ? ' es-vencido' : ''}${esArrastrando ? ' es-arrastrando' : ''}${puedeEditar ? ' es-arrastrable' : ''}`}
+      {...propsArrastre}
+    >
       <button class={`lead${l.vencido ? ' es-vencido' : ''}${l.activo ? '' : ' es-inactivo'}`} onClick={() => abrir('l', l.id)}>
         <span class="lead-cabeza">
           <span class="lead-empresa">{l.empresa}</span>
@@ -45,8 +71,11 @@ function FilaLead({ l, abrir }) {
             {l.dias_sin_movimiento != null && <> ({l.dias_sin_movimiento <= 0 ? 'hoy' : l.dias_sin_movimiento === 1 ? 'ayer' : `hace ${l.dias_sin_movimiento} días`})</>}
           </span>
         )}
-        <EnlacesFaro item={l} class="enlaces-en-lead" />
       </button>
+      <div class="tarjeta-lead-acciones">
+        <EnlacesFaro item={l} class="enlaces-en-lead" />
+        {puedeEditar && <SelectGrupo valor={l.grupo} onCambiar={(grupo) => onMover(l.id, grupo)} />}
+      </div>
     </li>
   );
 }
@@ -56,6 +85,15 @@ export function Seguimiento({ ctx }) {
   const set = (k, v) => setFiltrosSeg((prev) => ({ ...prev, [k]: v }));
   const [visibles, setVisibles] = useState({});
   const [alta, setAlta] = useState(false);
+  const [grupoActivo, setGrupoActivo] = useState('Caliente');
+  const tabsRef = useRef(null);
+  const { arrastrando, sobre, fantasma, propsTarjeta } = usarArrastreKanban({
+    habilitado: ctx.puedeEditar,
+    onSoltar: (id, grupo) => {
+      ctx.moverLead(id, grupo);
+      setGrupoActivo(grupo);
+    },
+  });
 
   const perfiles = useMemo(
     () => [...new Set(seguimiento.map((l) => l.perfil).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es')),
@@ -78,8 +116,13 @@ export function Seguimiento({ ctx }) {
       const k = m.has(l.grupo) ? l.grupo : '(sin grupo)';
       m.get(k).push(l);
     }
-    return [...m.entries()].filter(([, v]) => v.length);
+    // El tablero muestra todas las etapas, incluso vacías, para poder soltar ahí.
+    return [...m.entries()].filter(([k, v]) => k !== '(sin grupo)' || v.length);
   }, [lista]);
+
+  useEffect(() => {
+    tabsRef.current?.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+  }, [grupoActivo]);
 
   const vencidos = lista.filter((l) => l.vencido).length;
 
@@ -138,43 +181,76 @@ export function Seguimiento({ ctx }) {
           {seguimiento.length ? 'Probá con otro perfil o sacá "Solo vencidos".' : 'Seguimientin los trae desde cele.be.'}
         </Vacio>
       ) : (
-        <div class="grupos-lista">
-          {grupos.map(([g, items]) => {
-            const orden = GRUPOS.find((x) => x.key === g)?.orden ?? 5;
-            const n = visibles[g] || PAGINA;
-            const contenido = (
-              <>
-                <ul class="leads">
-                  {items.slice(0, n).map((l) => <FilaLead key={l.id} l={l} abrir={abrir} />)}
-                </ul>
-                <BotonMas
-                  vistos={n}
-                  total={items.length}
-                  onMas={() => setVisibles((v) => ({ ...v, [g]: n + PAGINA }))}
-                />
-              </>
-            );
-            const cabeza = (
-              <>
-                <span class={`grupo-marca grupo-${orden}`} aria-hidden="true" />
-                <span class="grupo-nombre">{g}</span>
-                <span class="grupo-cuenta">{items.length}</span>
-              </>
-            );
-            return g === 'Excluido' ? (
-              <details key={g} class="grupo-sec">
-                <summary class="grupo-cabeza">{cabeza}</summary>
-                {contenido}
-              </details>
-            ) : (
-              <section key={g} class="grupo-sec" aria-label={g}>
-                <h2 class="grupo-cabeza">{cabeza}</h2>
-                {contenido}
-              </section>
-            );
-          })}
-        </div>
+        <>
+          <div class="tabs-etapas" ref={tabsRef} role="group" aria-label="Grupo">
+            {grupos.map(([g, items]) => {
+              const meta = GRUPOS.find((x) => x.key === g);
+              return (
+                <button
+                  key={g}
+                  type="button"
+                  class="tab-etapa"
+                  style={{ '--c': meta?.color || '#7a8597' }}
+                  aria-pressed={grupoActivo === g}
+                  onClick={() => setGrupoActivo(g)}
+                >
+                  <span class="punto" aria-hidden="true" />
+                  {g}
+                  <span class="tab-n">{items.length}</span>
+                </button>
+              );
+            })}
+          </div>
+          <div class={`tablero${arrastrando ? ' es-arrastrando' : ''}`} data-tablero>
+            {grupos.map(([g, items], i) => {
+              const meta = GRUPOS.find((x) => x.key === g);
+              const orden = meta?.orden ?? 6;
+              const n = visibles[g] || PAGINA;
+              const soltable = g !== '(sin grupo)';
+              return (
+                <section
+                  key={g}
+                  data-columna={soltable ? g : undefined}
+                  class={`columna${grupoActivo === g ? ' activa' : ''}${sobre === g ? ' es-destino' : ''}`}
+                  style={{ '--c': meta?.color || '#7a8597' }}
+                  aria-labelledby={`col-g-${orden}`}
+                >
+                  <header class="columna-cabeza">
+                    <span class={`grupo-marca grupo-${orden}`} aria-hidden="true" />
+                    <h2 id={`col-g-${orden}`}>{g}</h2>
+                    <span class="columna-n">{items.length}</span>
+                  </header>
+                  {items.length === 0 ? (
+                    <p class="columna-vacia">Sin leads en este grupo.</p>
+                  ) : (
+                    <>
+                      <ul class="columna-lista leads">
+                        {items.slice(0, n).map((l) => (
+                          <FilaLead
+                            key={l.id}
+                            l={l}
+                            abrir={abrir}
+                            propsArrastre={ctx.puedeEditar ? propsTarjeta({ id: l.id, label: l.empresa, origen: l.grupo }) : {}}
+                            esArrastrando={arrastrando?.id === l.id}
+                            puedeEditar={ctx.puedeEditar}
+                            onMover={ctx.moverLead}
+                          />
+                        ))}
+                      </ul>
+                      <BotonMas
+                        vistos={n}
+                        total={items.length}
+                        onMas={() => setVisibles((v) => ({ ...v, [g]: n + PAGINA }))}
+                      />
+                    </>
+                  )}
+                </section>
+              );
+            })}
+          </div>
+        </>
       )}
+      <FantasmaKanban fantasma={fantasma} />
       <FormularioNuevoLead
         tipo="seguimiento"
         abierto={alta}

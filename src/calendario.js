@@ -88,10 +88,28 @@ export function emailCanónico(email) {
   return personaDeEmail(email)?.email || null;
 }
 
-/** Solo si ya hay una URL real: no inventamos el path de cele.be a partir del crm_id. */
+const URL_CELEBE_FICHA = 'https://crm.levelupsc.io/dashboard/pipeline?lead=';
+
+/** Id numérico del lead en cele.be (crm_id, o la clave "crm:1234"). */
+export function idCelebe(x) {
+  const n = Number(x?.crm_id);
+  if (Number.isFinite(n) && n > 0) return String(n);
+  const m = String(x?.clave || '').match(/^crm:(\d+)$/);
+  return m ? m[1] : null;
+}
+
+/**
+ * Ficha del lead en cele.be (crm.levelupsc.io).
+ * Si ya viene una URL, la usamos. Si no, la armamos con el id importado:
+ * https://crm.levelupsc.io/dashboard/pipeline?lead=<crm_id>
+ * (es el mismo formato que traen los snapshots de cele.be).
+ * Sin id ni URL, no inventamos el enlace.
+ */
 export function urlCelebe(x) {
   const u = x?.celebe_url || x?.url_celebe;
-  return u && /^https?:\/\//i.test(u) ? u : null;
+  if (u && /^https?:\/\//i.test(String(u))) return u;
+  const id = idCelebe(x);
+  return id ? `${URL_CELEBE_FICHA}${id}` : null;
 }
 
 export function urlLinkedin(x) {

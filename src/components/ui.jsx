@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import {
-  ArrowRight, Briefcase, CalendarDays, Camera, Check, ChevronLeft, ChevronRight, CircleAlert, CircleUser, Clock,
+  Activity, ArrowRight, Briefcase, CalendarDays, Camera, Check, ChevronLeft, ChevronRight, CircleAlert, CircleUser, Clock,
   Columns3, ExternalLink, Eye, EyeOff, Flame, Globe, House, List, ListChecks, LogOut, Mail, MapPin,
   MessageCircle, Phone, Plus, RefreshCw, Search, SquareKanban, Star, StickyNote, Trash2, X,
 } from 'lucide';
@@ -12,6 +12,7 @@ const ICONOS = {
   whatsapp: MessageCircle, llamada: Phone, mas: Plus, actualizar: RefreshCw, buscar: Search,
   pipeline: SquareKanban, estrella: Star, nota: StickyNote, borrar: Trash2, cerrar: X,
   perfil: CircleUser, ver: Eye, ocultar: EyeOff, calendario: CalendarDays, lista: List, kanban: Columns3,
+  monitoreo: Activity,
 };
 
 /** Ícono de lucide renderizado como SVG inline (trazo uniforme). */

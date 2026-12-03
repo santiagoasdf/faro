@@ -1,5 +1,6 @@
 import { ESTADO_TEXTO, decisorConWhatsapp, estadoDecisores } from '../decisores.js';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { FantasmaKanban, usarArrastreKanban } from '../kanbanArrastre.jsx';
 import { COLUMNAS, COLUMNA, CANAL_LABEL, ESTADO_INTERACCION, urlDemo, urlsPdf } from '../constants.js';
 import { cuando, fechaCorta, haceCuanto, hoyBA, linkUrl, linkWhatsapp, norm, numero, plural, rating } from '../format.js';
 import { FormularioNuevoLead } from './FormularioNuevoLead.jsx';
@@ -40,7 +41,7 @@ export function Rating({ valor, resenas }) {
   );
 }
 
-function Tarjeta({ n, ctx, onArrastrar }) {
+function Tarjeta({ n, ctx, propsArrastre, esArrastrando }) {
   const ultimo = n.ultima_interaccion_at
     ? `${CANAL_LABEL[n.ultima_interaccion_canal] || 'Contacto'} ${haceCuanto(n.ultima_interaccion_at)}`
     : 'Sin contactos';
@@ -50,14 +51,8 @@ function Tarjeta({ n, ctx, onArrastrar }) {
   const decTitulo = decs.length ? decs.map((d) => d.nombre).join(', ') : 'No hay decisores cargados';
   return (
     <li
-      class={`tarjeta${n.vencido ? ' es-vencido' : ''}`}
-      draggable
-      onDragStart={(e) => {
-        e.dataTransfer.setData('text/plain', n.id);
-        e.dataTransfer.effectAllowed = 'move';
-        onArrastrar(n.id);
-      }}
-      onDragEnd={() => onArrastrar(null)}
+      class={`tarjeta${n.vencido ? ' es-vencido' : ''}${esArrastrando ? ' es-arrastrando' : ''}${ctx.puedeEditar ? ' es-arrastrable' : ''}`}
+      {...propsArrastre}
     >
       <button class="tarjeta-abrir" onClick={() => ctx.abrir('n', n.id)}>
         <span class="tarjeta-nombre">
@@ -144,12 +139,17 @@ export function Pipeline({ ctx }) {
   const { pipeline, colActiva, setColActiva, abrir, nombreDe } = ctx;
   const [texto, setTexto] = useState('');
   const [nicho, setNicho] = useState('');
-  const [arrastrando, setArrastrando] = useState(null);
-  const [sobre, setSobre] = useState(null);
   const [visibles, setVisibles] = useState({});
   const [alta, setAlta] = useState(false);
   const tabsRef = useRef(null);
   const PAGINA = 10;
+  const { arrastrando, sobre, fantasma, propsTarjeta } = usarArrastreKanban({
+    habilitado: ctx.puedeEditar,
+    onSoltar: (id, etapa) => {
+      ctx.moverNegocio(id, etapa);
+      setColActiva(etapa);
+    },
+  });
 
   const nichos = useMemo(
     () => [...new Set(pipeline.map((n) => n.nicho).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es')),
@@ -346,31 +346,16 @@ export function Pipeline({ ctx }) {
         ))}
       </div>
 
-      <div class="tablero">
+      <div class={`tablero${arrastrando ? " es-arrastrando" : ""}`} data-tablero>
         {COLUMNAS.map((c, i) => {
           const items = porColumna[c.key] || [];
           return (
             <section
               key={c.key}
+              data-columna={c.key}
               class={`columna${colActiva === c.key ? ' activa' : ''}${sobre === c.key ? ' es-destino' : ''}`}
               style={{ '--c': c.color }}
               aria-labelledby={`col-${c.key}`}
-              onDragOver={(e) => {
-                if (!arrastrando) return;
-                e.preventDefault();
-                e.dataTransfer.dropEffect = 'move';
-                if (sobre !== c.key) setSobre(c.key);
-              }}
-              onDragLeave={(e) => {
-                if (!e.currentTarget.contains(e.relatedTarget)) setSobre(null);
-              }}
-              onDrop={(e) => {
-                e.preventDefault();
-                const id = e.dataTransfer.getData('text/plain') || arrastrando;
-                setSobre(null);
-                setArrastrando(null);
-                if (id) ctx.moverNegocio(id, c.key);
-              }}
             >
               <header class="columna-cabeza">
                 <span class="columna-paso" aria-hidden="true">{i + 1}</span>
@@ -385,7 +370,7 @@ export function Pipeline({ ctx }) {
                 <>
                   <ul class="columna-lista">
                     {items.slice(0, visibles[c.key] || PAGINA).map((n) => (
-                      <Tarjeta key={n.id} n={n} ctx={ctx} onArrastrar={setArrastrando} />
+                      <Tarjeta key={n.id} n={n} ctx={ctx} propsArrastre={propsTarjeta({ id: n.id, label: n.nombre, origen: n.columna || n.etapa })} esArrastrando={arrastrando?.id === n.id} />
                     ))}
                   </ul>
                   {(visibles[c.key] || PAGINA) < items.length && (
@@ -406,6 +391,7 @@ export function Pipeline({ ctx }) {
       {pipeline.length === 0 && (
         <Vacio titulo="Todavía no hay negocios en Páginas web.">Cuando Mapin cargue candidatos, aparecen acá.</Vacio>
       )}
+      <FantasmaKanban fantasma={fantasma} />
       <FormularioNuevoLead
         tipo="pipeline"
         abierto={alta}

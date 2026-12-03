@@ -36,6 +36,17 @@ export function Cabecera({ vista, nombre, ir, onSalir, onActualizar, actualizand
             {NAV.map((n) => link(n, 'nav-top-link'))}
           </nav>
           <div class="cabecera-usuario">
+            <a
+              class="nav-monitoreo"
+              href="https://campanas.levelupsc.io/"
+              target="_blank"
+              rel="noopener noreferrer"
+              title="Abrir Monitoreo LevelUp en una pestaña nueva"
+            >
+              <Icon name="monitoreo" size={18} />
+              <span>Monitoreo<span class="nav-monitoreo-lu"> LevelUp</span></span>
+              <Icon name="externo" size={13} />
+            </a>
             <button
               class="btn-icono"
               onClick={onActualizar}

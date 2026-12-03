@@ -9,9 +9,9 @@ export function EnlacesFaro({ item, class: cls = '' }) {
   return (
     <span class={`enlaces-faro ${cls}`} onClick={(e) => e.stopPropagation()}>
       {cele && (
-        <a class="enlace-faro" href={cele} target="_blank" rel="noopener noreferrer" title="Abrir en cele.be">
+        <a class="enlace-faro enlace-celebe" href={cele} target="_blank" rel="noopener noreferrer" title="Abrir la ficha en cele.be">
           <Icon name="externo" size={14} />
-          <span>cele.be</span>
+          <span>Ver en cele.be</span>
         </a>
       )}
       {li && (
