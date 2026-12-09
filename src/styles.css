@@ -2846,3 +2846,123 @@ textarea.notas-grande {
 @media (max-width: 600px) {
   textarea.notas-grande { min-height: 17rem; max-height: 70vh; font-size: 1.0625rem; }
 }
+
+/* ---------- Fichas técnicas ---------- */
+.fichas-acciones {
+  display: flex;
+}
+.fichas-lista {
+  display: grid;
+}
+.ficha {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) auto;
+  gap: 4px 10px;
+  align-items: start;
+  padding: 10px 0;
+}
+.ficha + .ficha {
+  border-top: 1px solid var(--line);
+}
+.ficha-icono {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.ficha-cuerpo {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+.ficha-nombre {
+  display: inline;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  font: inherit;
+  font-weight: 650;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: var(--line-2);
+  text-underline-offset: 3px;
+}
+.ficha-nombre .icon {
+  display: inline-block;
+  margin-left: 5px;
+  vertical-align: -2px;
+  color: var(--muted);
+}
+.ficha-nombre:disabled {
+  cursor: progress;
+  opacity: 0.6;
+}
+@media (hover: hover) and (pointer: fine) {
+  .ficha-nombre:hover {
+    color: var(--accent);
+    text-decoration-color: currentColor;
+  }
+}
+.ficha-estado {
+  color: var(--accent);
+}
+.ficha-botones {
+  display: flex;
+  margin-top: -7px;
+}
+.ficha-botones .btn-icono {
+  width: 40px;
+  height: 40px;
+  color: var(--muted);
+}
+.ficha-botones .btn-icono:disabled {
+  opacity: 0.4;
+}
+.ficha-confirmar {
+  grid-column: 2 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--r-s);
+  background: var(--danger-soft);
+  font-size: 0.875rem;
+  color: var(--danger);
+}
+.ficha-confirmar p {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.form-ficha input[type='file'] {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px;
+  border: 1px dashed var(--line-2);
+  border-radius: var(--r-s);
+  background: var(--surface);
+  font-size: 0.9375rem;
+}
+.ficha-elegida {
+  font-size: 0.8125rem;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.ficha-problema {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  font-size: 0.875rem;
+  color: var(--danger);
+}
+.ficha-problema .icon {
+  flex: none;
+  margin-top: 2px;
+}

@@ -11,6 +11,7 @@ import { Rating, SelectEtapa } from './Pipeline.jsx';
 import { SelectResponsable } from './Responsable.jsx';
 import { Cargando, Icon, TextareaAuto, mensajeError, toast } from './ui.jsx';
 import { SeccionDecisores } from './Decisores.jsx';
+import { Fichas } from './Fichas.jsx';
 
 function Contactos({ n }) {
   const links = [
@@ -296,6 +297,8 @@ export function DetalleNegocio({ negocio: n, ctx, onCerrar }) {
             />
           )}
         </section>
+
+        <Fichas negocioId={n.id} puedeEditar={ctx.puedeEditar} nombreDe={ctx.nombreDe} />
 
         <section class="detalle-sec" aria-labelledby="sec-datos">
           <h3 id="sec-datos">Datos</h3>

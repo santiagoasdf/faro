@@ -8,3 +8,6 @@ _prompt*.txt
 claude*.log
 tools/__pycache__/
 .vite/
+# Fichas técnicas reales y su SQL de carga: nunca al repo (es público)
+fichas-datos/
+*.seed.sql
