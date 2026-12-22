@@ -8,6 +8,7 @@ import { EnlacesFaro } from './EnlacesFaro.jsx';
 import { FormNota, Historial } from './Historial.jsx';
 import { SelectResponsable } from './Responsable.jsx';
 import { FinalizarTarea } from './FinalizarTarea.jsx';
+import { Fichas } from './Fichas.jsx';
 import { Cargando, Icon, mensajeError, toast } from './ui.jsx';
 
 function RelatoCele({ lead: l }) {
@@ -213,6 +214,8 @@ export function DetalleLead({ lead: l, ctx, onCerrar }) {
           <h3 id="sec-lead-cele">Lo último en cele.be</h3>
           <RelatoCele lead={l} />
         </section>
+
+        <Fichas seguimientoId={l.id} puedeEditar={ctx.puedeEditar} nombreDe={ctx.nombreDe} />
 
         <section class="detalle-sec" aria-labelledby="sec-lead-notas">
           <div class="sec-cabeza">

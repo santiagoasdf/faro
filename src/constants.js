@@ -11,6 +11,14 @@ export const COLUMNAS = [
   { key: 'ganado', label: 'Ganado', color: '#0B6E4F' },
   { key: 'descartado', label: 'Descartado', color: '#A0A6B0' },
 ];
+/**
+ * Páginas web quedó en pausa (pedido de Santi, 18/12/2026): la sección se ve, pero en solo lectura.
+ * Los datos en Neon y las demos publicadas siguen intactos.
+ */
+export const WEBS_EN_PAUSA = true;
+export const WEBS_PAUSA_DESDE = '18/12/2026';
+export const WEBS_PAUSA_AVISO = `Páginas web está en pausa desde el ${WEBS_PAUSA_DESDE}`;
+
 export const COLUMNA = Object.fromEntries(COLUMNAS.map((c, i) => [c.key, { ...c, orden: i + 1 }]));
 export const ETAPAS_CERRADAS = ['ganado', 'descartado', 'perdido'];
 

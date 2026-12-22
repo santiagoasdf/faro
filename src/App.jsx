@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks'
 import { api } from './api.js';
 import { PERFIL_DEFAULT } from './config.js';
 import { filaDecisor, filaLead, filaNegocio, hayDecisor } from './alta.js';
-import { COLUMNA, ETAPAS_CERRADAS, GRUPOS, grupoOrden } from './constants.js';
+import { COLUMNA, ETAPAS_CERRADAS, GRUPOS, WEBS_EN_PAUSA, WEBS_PAUSA_AVISO, grupoOrden } from './constants.js';
 import { hoyBA, primerNombre } from './format.js';
 import { Login } from './components/Login.jsx';
 import { Cabecera } from './components/Cabecera.jsx';
@@ -11,18 +11,25 @@ import { Pipeline } from './components/Pipeline.jsx';
 import { Seguimiento } from './components/Seguimiento.jsx';
 import { Perfil } from './components/Perfil.jsx';
 import { Calendario } from './components/Calendario.jsx';
+import { Campanas } from './components/Campanas.jsx';
 import { DetalleNegocio } from './components/DetalleNegocio.jsx';
 import { DetalleLead } from './components/DetalleLead.jsx';
 import { Cargando, Marca, Panel, Toaster, mensajeError, toast } from './components/ui.jsx';
 
-const VISTAS = ['inicio', 'webs', 'seguimiento', 'calendario', 'perfil'];
-// '#/pipeline' era el nombre anterior de la sección de páginas web: los enlaces viejos siguen andando.
-const ALIAS = { pipeline: 'webs' };
+const VISTAS = ['inicio', 'campanas', 'seguimiento', 'calendario', 'perfil', 'webs-pausa'];
+// Páginas web quedó en pausa (18/12/2026): '#/webs' y el nombre viejo '#/pipeline' (con sus detalles
+// '#/webs/n/<id>') pasan a '#/webs-pausa', que es de solo lectura.
+const ALIAS = { webs: 'webs-pausa', pipeline: 'webs-pausa' };
 
-/** '#/webs/n/<id>' -> { vista: 'webs', tipo: 'n', id } */
+/** '#/webs-pausa/n/<id>' -> { vista: 'webs-pausa', tipo: 'n', id } */
 function leerRuta() {
-  const [vistaRaw, tipo, id] = location.hash.replace(/^#\/?/, '').split('/');
+  const partes = location.hash.replace(/^#\/?/, '').split('/');
+  const [vistaRaw, tipo, id] = partes;
   const vista = ALIAS[vistaRaw] || vistaRaw;
+  if (ALIAS[vistaRaw]) {
+    // Redirige sin dejar la ruta vieja en el historial (Atrás no rebota a '#/webs').
+    history.replaceState(history.state, '', `${location.pathname}${location.search}#/${[vista, ...partes.slice(1)].join('/')}`);
+  }
   return {
     vista: VISTAS.includes(vista) ? vista : 'inicio',
     tipo: tipo === 'n' || tipo === 'l' ? tipo : null,
@@ -75,6 +82,7 @@ export function App() {
   const [ruta, setRuta] = useState(leerRuta);
   const [colActiva, setColActiva] = useState('candidato');
   const [filtrosSeg, setFiltrosSegState] = useState(leerFiltros);
+  const [recargaCampanas, setRecargaCampanas] = useState(0);
   const ultimaCarga = useRef(0);
   const abrioEnApp = useRef(false);
 
@@ -226,6 +234,11 @@ export function App() {
 
   /** Edición optimista con rollback. Devuelve true si se guardó. */
   const editarNegocio = useCallback(async (id, patch, okTexto = 'Guardado') => {
+    // Páginas web en pausa: ni la UI ni un enlace viejo pueden escribir negocios.
+    if (WEBS_EN_PAUSA) {
+      toast(`${WEBS_PAUSA_AVISO}: solo lectura.`, 'error');
+      return false;
+    }
     const antes = pipeline?.find((n) => n.id === id);
     if (!antes) return false;
     parchearNegocioLocal(id, patch);
@@ -297,6 +310,10 @@ export function App() {
   }, [seguimiento, editarLead]);
 
   const crearNegocio = useCallback(async (form) => {
+    if (WEBS_EN_PAUSA) {
+      toast(`${WEBS_PAUSA_AVISO}: no se pueden crear negocios.`, 'error');
+      return null;
+    }
     const fila = filaNegocio(form, {
       slugs: (pipeline || []).map((n) => n.slug),
       email: yo?.email,
@@ -373,7 +390,7 @@ export function App() {
     yo, usuarios, nombreDe, pipeline, seguimiento, filtrosSeg, setFiltrosSeg,
     colActiva, setColActiva, ir, abrir, moverNegocio, editarNegocio, refrescarNegocio,
     editarLead, moverLead, finalizarTarea, refrescarLead, crearNegocio, crearLead,
-    decisoresPorNegocio, actualizarDecisores, puedeEditar,
+    decisoresPorNegocio, actualizarDecisores, puedeEditar, websEnPausa: WEBS_EN_PAUSA,
   }), [yo, usuarios, nombreDe, pipeline, seguimiento, filtrosSeg, setFiltrosSeg, colActiva, ir, abrir,
     moverNegocio, editarNegocio, refrescarNegocio, editarLead, moverLead, finalizarTarea, refrescarLead, crearNegocio, crearLead,
     decisoresPorNegocio, actualizarDecisores, puedeEditar]);
@@ -436,10 +453,13 @@ export function App() {
         nombre={primerNombre(usuarios[yo?.email] || yo?.nombre, yo?.email)}
         ir={ir}
         onSalir={salir}
-        onActualizar={() => cargarDatos(true)}
+        onActualizar={() => {
+          cargarDatos(true);
+          if (ruta.vista === 'campanas') setRecargaCampanas((x) => x + 1);
+        }}
         actualizando={actualizando}
       />
-      <main id="contenido" class={`contenido contenido-${ruta.vista}`} tabIndex={-1}>
+      <main id="contenido" class={`contenido contenido-${ruta.vista === 'webs-pausa' ? 'webs' : ruta.vista}`} tabIndex={-1}>
         {ruta.vista === 'perfil' ? (
           // El perfil no depende de los datos del CRM: se ve aunque la carga falle o siga en curso.
           <Perfil
@@ -447,6 +467,9 @@ export function App() {
             nombre={usuarios[yo?.email] || yo?.nombre || ''}
             onSalir={salir}
           />
+        ) : ruta.vista === 'campanas' ? (
+          // Campañas lee sus propias vistas: si fallan, el error queda en la sección y no rompe el resto.
+          <Campanas recarga={recargaCampanas} />
         ) : errorCarga ? (
           <div class="error-carga">
             <p>{errorCarga}</p>
@@ -454,8 +477,8 @@ export function App() {
           </div>
         ) : !datosListos ? (
           <Cargando texto="Trayendo los datos…" />
-        ) : ruta.vista === 'webs' ? (
-          <Pipeline ctx={ctx} />
+        ) : ruta.vista === 'webs-pausa' ? (
+          <Pipeline ctx={ctx} soloLectura />
         ) : ruta.vista === 'seguimiento' ? (
           <Seguimiento ctx={ctx} />
         ) : ruta.vista === 'calendario' ? (
@@ -470,7 +493,9 @@ export function App() {
         onCerrar={cerrar}
         titulo={negocioAbierto?.nombre || leadAbierto?.empresa || 'Detalle'}
       >
-        {negocioAbierto && <DetalleNegocio key={negocioAbierto.id} negocio={negocioAbierto} ctx={ctx} onCerrar={cerrar} />}
+        {negocioAbierto && (
+          <DetalleNegocio key={negocioAbierto.id} negocio={negocioAbierto} ctx={ctx} onCerrar={cerrar} soloLectura={WEBS_EN_PAUSA} />
+        )}
         {leadAbierto && <DetalleLead key={leadAbierto.id} lead={leadAbierto} ctx={ctx} onCerrar={cerrar} />}
       </Panel>
       <Toaster />

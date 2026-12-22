@@ -2,6 +2,7 @@
 // En desarrollo, `?mock` reemplaza esta implementación por una local (ver main.jsx).
 import { createClient } from '@neon/neon-js';
 import { NEON_AUTH_URL, NEON_DATA_API_URL } from './config.js';
+import { bytesAHex, esTablaInexistente, hexABytes } from './fichas.js';
 
 let client;
 function neon() {
@@ -50,9 +51,26 @@ async function q(build) {
       throw new SesionVencida();
     }
   }
-  if (res.error) throw res.error;
+  if (res.error) {
+    // El status HTTP (404, 413…) no viene dentro del error de PostgREST: lo sumamos.
+    if (res.error && typeof res.error === 'object' && res.error.status == null && res.status) {
+      try { res.error.status = res.status; } catch { /* error congelado: seguimos sin status */ }
+    }
+    throw res.error;
+  }
   return res.data;
 }
+
+/** Envuelve un error de fichas: si la tabla no existe todavía, lo marca como no habilitado. */
+function errorFichas(e) {
+  if (e?.name !== 'SesionVencida' && esTablaInexistente(e)) {
+    const err = new Error('Fichas técnicas todavía no está habilitado.');
+    err.code = 'FICHAS_NO_HABILITADO';
+    throw err;
+  }
+  throw e;
+}
+const COLS_FICHA = 'id,seguimiento_id,negocio_id,nombre,nombre_archivo,mime,tamano_bytes,subido_por,created_at';
 
 /** Recorre la Data API de a TAM_PAGINA filas para no cortar en el tope por defecto (~100–1000). */
 const TAM_PAGINA = 100;
@@ -269,6 +287,78 @@ const realApi = {
       .select('id,accion,fecha_accion,hecha_en,hecha_por,fuente,proxima_accion,proxima_fecha')
       .eq('seguimiento_id', id)
       .order('hecha_en', { ascending: false })),
+
+  // --- Fichas técnicas (sql/008). La lista no baja los bytes: lee v_fichas. ---
+  /** fichas({ seguimientoId }) o fichas({ negocioId }) → metadatos, más nuevas primero. */
+  fichas: ({ seguimientoId, negocioId } = {}) =>
+    q((c) => c.from('v_fichas').select(COLS_FICHA)
+      .eq(seguimientoId ? 'seguimiento_id' : 'negocio_id', seguimientoId || negocioId)
+      .order('created_at', { ascending: false }))
+      .catch(errorFichas),
+  /** Baja el contenido de una ficha: { ...metadatos, bytes: Uint8Array }. */
+  async abrirFicha(id) {
+    const fila = await q((c) => c.from('seguimiento_fichas').select(`${COLS_FICHA},contenido`).eq('id', id).maybeSingle())
+      .catch(errorFichas);
+    if (!fila) {
+      const e = new Error('La ficha ya no existe.');
+      e.code = 'SIN_FILAS';
+      throw e;
+    }
+    const { contenido, ...meta } = fila;
+    return { ...meta, bytes: hexABytes(contenido) };
+  },
+  /** fila: { seguimiento_id | negocio_id, nombre, nombre_archivo, mime, bytes: Uint8Array }. */
+  subirFicha: ({ bytes, ...fila }) =>
+    q((c) => c.from('seguimiento_fichas')
+      .insert({ ...fila, tamano_bytes: bytes.length, contenido: bytesAHex(bytes) })
+      .select(COLS_FICHA).single())
+      .catch(errorFichas),
+  borrarFicha: (id) =>
+    alMenosUna(q((c) => c.from('seguimiento_fichas').delete().eq('id', id).select('id')).catch(errorFichas)),
+
+  // --- Campañas (solo lectura: v_campanas_*; la web nunca escribe en estas tablas) ---
+  campanasClientes: () =>
+    todas((c) => c.from('v_campanas_clientes').select('*').order('bloque_orden').order('nombre')),
+  campanasResumen: () =>
+    todas((c) => c.from('v_campanas_resumen').select('*')
+      .order('bloque_orden').order('cliente').order('nombre').order('perfil')),
+  campanasEmbudo: () =>
+    todas((c) => c.from('v_campanas_embudo').select('*')
+      .order('campana_id').order('fecha_snapshot', { ascending: false }).order('orden')),
+  /**
+   * Clientes + campañas + embudo. Siempre renueva la sesión antes de leer.
+   * Clientes y campañas nunca deberían venir vacías (hay una foto cargada): si vienen con 0 filas
+   * es casi seguro un JWT vencido (200 sin filas por RLS), así que se reintenta y, si sigue igual,
+   * se tira un error en vez de mostrar "0 campañas" como si fuera un dato real.
+   * El embudo sí puede estar vacío (todavía no se sincroniza): si falla, se informa aparte.
+   */
+  async cargarCampanas() {
+    const vacio = (x) => !Array.isArray(x) || x.length === 0;
+    await refrescarSesion();
+    let [clientes, campanas] = await Promise.all([this.campanasClientes(), this.campanasResumen()]);
+    for (const ms of [400, 900]) {
+      if (!vacio(clientes) && !vacio(campanas)) break;
+      await new Promise((r) => setTimeout(r, ms));
+      await refrescarSesion({ forzar: true });
+      const otra = await Promise.all([this.campanasClientes(), this.campanasResumen()]);
+      if (vacio(clientes)) clientes = otra[0];
+      if (vacio(campanas)) campanas = otra[1];
+    }
+    if (vacio(clientes) || vacio(campanas)) {
+      const e = new Error('No pudimos leer las campañas (la base devolvió la lista vacía).');
+      e.code = 'CAMPANAS_VACIO';
+      throw e;
+    }
+    let embudo = [];
+    let embudoError = null;
+    try {
+      embudo = (await this.campanasEmbudo()) || [];
+    } catch (e) {
+      if (e?.name === 'SesionVencida') throw e;
+      embudoError = e;
+    }
+    return { clientes, campanas, embudo, embudoError };
+  },
 
   /**
    * Eventos de v_calendario (SELECT only).

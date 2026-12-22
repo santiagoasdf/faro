@@ -1,7 +1,7 @@
 import { ESTADO_TEXTO, decisorConWhatsapp, estadoDecisores } from '../decisores.js';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { FantasmaKanban, usarArrastreKanban } from '../kanbanArrastre.jsx';
-import { COLUMNAS, COLUMNA, CANAL_LABEL, ESTADO_INTERACCION, urlDemo, urlsPdf } from '../constants.js';
+import { COLUMNAS, COLUMNA, CANAL_LABEL, ESTADO_INTERACCION, WEBS_PAUSA_AVISO, urlDemo, urlsPdf } from '../constants.js';
 import { cuando, fechaCorta, haceCuanto, hoyBA, linkUrl, linkWhatsapp, norm, numero, plural, rating } from '../format.js';
 import { FormularioNuevoLead } from './FormularioNuevoLead.jsx';
 import { EnlacesFaro } from './EnlacesFaro.jsx';
@@ -41,7 +41,7 @@ export function Rating({ valor, resenas }) {
   );
 }
 
-function Tarjeta({ n, ctx, propsArrastre, esArrastrando }) {
+function Tarjeta({ n, ctx, propsArrastre, esArrastrando, soloLectura }) {
   const ultimo = n.ultima_interaccion_at
     ? `${CANAL_LABEL[n.ultima_interaccion_canal] || 'Contacto'} ${haceCuanto(n.ultima_interaccion_at)}`
     : 'Sin contactos';
@@ -51,7 +51,7 @@ function Tarjeta({ n, ctx, propsArrastre, esArrastrando }) {
   const decTitulo = decs.length ? decs.map((d) => d.nombre).join(', ') : 'No hay decisores cargados';
   return (
     <li
-      class={`tarjeta${n.vencido ? ' es-vencido' : ''}${esArrastrando ? ' es-arrastrando' : ''}${ctx.puedeEditar ? ' es-arrastrable' : ''}`}
+      class={`tarjeta${n.vencido ? ' es-vencido' : ''}${esArrastrando ? ' es-arrastrando' : ''}${ctx.puedeEditar && !soloLectura ? ' es-arrastrable' : ''}`}
       {...propsArrastre}
     >
       <button class="tarjeta-abrir" onClick={() => ctx.abrir('n', n.id)}>
@@ -131,12 +131,32 @@ function Tarjeta({ n, ctx, propsArrastre, esArrastrando }) {
       </button>
       {/* Fuera del botón: un enlace adentro de un botón no es HTML válido y se pisan los clics. */}
       <EnlacesFaro item={n} class="enlaces-en-tarjeta" />
-      <SelectEtapa valor={n.columna} nombre={n.nombre} onCambiar={(etapa) => ctx.moverNegocio(n.id, etapa)} compacto />
+      {!soloLectura && (
+        <SelectEtapa valor={n.columna} nombre={n.nombre} onCambiar={(etapa) => ctx.moverNegocio(n.id, etapa)} compacto />
+      )}
     </li>
   );
 }
 
-export function Pipeline({ ctx }) {
+/** Banner de la sección en pausa. */
+export function AvisoPausa({ compacto }) {
+  return (
+    <div class={`aviso-pausa${compacto ? ' es-compacto' : ''}`} role="note">
+      <Icon name="pausa" size={compacto ? 18 : 22} />
+      <div>
+        <p class="aviso-pausa-titulo">{WEBS_PAUSA_AVISO}</p>
+        {!compacto && (
+          <p class="aviso-pausa-texto">
+            Queda en solo lectura: se pueden ver los negocios, los decisores y las demos, pero no mover, crear ni editar.
+            Las demos publicadas siguen en línea.
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export function Pipeline({ ctx, soloLectura = false }) {
   const { pipeline, colActiva, setColActiva, abrir, nombreDe } = ctx;
   const [texto, setTexto] = useState('');
   const [nicho, setNicho] = useState('');
@@ -145,7 +165,8 @@ export function Pipeline({ ctx }) {
   const tabsRef = useRef(null);
   const PAGINA = 10;
   const { arrastrando, sobre, fantasma, propsTarjeta } = usarArrastreKanban({
-    habilitado: ctx.puedeEditar,
+    // En pausa no se activa el arrastre: sin handlers de puntero, la tarjeta solo se abre.
+    habilitado: ctx.puedeEditar && !soloLectura,
     onSoltar: (id, etapa) => {
       ctx.moverNegocio(id, etapa);
       setColActiva(etapa);
@@ -218,16 +239,24 @@ export function Pipeline({ ctx }) {
   }, [colActiva]);
 
   return (
-    <div class="pipeline">
+    <div class={`pipeline${soloLectura ? ' es-solo-lectura' : ''}`}>
       <div class="barra">
         <div class="barra-titulo-fila">
-          <h1 class="barra-titulo">Páginas web</h1>
-          <button type="button" class="btn btn-primario btn-chico" onClick={() => setAlta(true)}>
-            <Icon name="mas" size={16} />
-            Nuevo lead web
-          </button>
+          <h1 class="barra-titulo">
+            Páginas web
+            {soloLectura && <span class="chip chip-pausa chip-pausa-titulo">En pausa</span>}
+          </h1>
+          {!soloLectura && (
+            <button type="button" class="btn btn-primario btn-chico" onClick={() => setAlta(true)}>
+              <Icon name="mas" size={16} />
+              Nuevo lead web
+            </button>
+          )}
         </div>
-        <p class="barra-nota barra-nota-seccion">Negocios a los que les ofrecemos una página.</p>
+        {soloLectura && <AvisoPausa />}
+        <p class="barra-nota barra-nota-seccion">
+          Negocios a los que les ofrecemos una página.{soloLectura ? ' Solo lectura.' : ''}
+        </p>
         <label class="buscador">
           <Icon name="buscar" size={16} />
           <span class="sr-only">Buscar negocio</span>
@@ -371,7 +400,7 @@ export function Pipeline({ ctx }) {
                 <>
                   <ul class="columna-lista">
                     {items.slice(0, visibles[c.key] || PAGINA).map((n) => (
-                      <Tarjeta key={n.id} n={n} ctx={ctx} propsArrastre={propsTarjeta({ id: n.id, label: n.nombre, origen: n.columna || n.etapa })} esArrastrando={arrastrando?.id === n.id} />
+                      <Tarjeta key={n.id} n={n} ctx={ctx} soloLectura={soloLectura} propsArrastre={propsTarjeta({ id: n.id, label: n.nombre, origen: n.columna || n.etapa })} esArrastrando={arrastrando?.id === n.id} />
                     ))}
                   </ul>
                   {(visibles[c.key] || PAGINA) < items.length && (
@@ -392,14 +421,18 @@ export function Pipeline({ ctx }) {
       {pipeline.length === 0 && (
         <Vacio titulo="Todavía no hay negocios en Páginas web.">Cuando Mapin cargue candidatos, aparecen acá.</Vacio>
       )}
-      <FantasmaKanban fantasma={fantasma} />
-      <FormularioNuevoLead
-        tipo="pipeline"
-        abierto={alta}
-        onCerrar={() => setAlta(false)}
-        onGuardar={ctx.crearNegocio}
-        ctx={ctx}
-      />
+      {!soloLectura && (
+        <>
+          <FantasmaKanban fantasma={fantasma} />
+          <FormularioNuevoLead
+            tipo="pipeline"
+            abierto={alta}
+            onCerrar={() => setAlta(false)}
+            onGuardar={ctx.crearNegocio}
+            ctx={ctx}
+          />
+        </>
+      )}
     </div>
   );
 }
