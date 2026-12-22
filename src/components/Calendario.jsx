@@ -10,6 +10,9 @@ import { EnlacesFaro } from './EnlacesFaro.jsx';
 import { ChipResponsable } from './Responsable.jsx';
 import { BotonMas, Icon, PAGINA, Vacio } from './ui.jsx';
 
+const CLAVE_VER_WEBS = 'crm:cal-ver-webs';
+const ORIGEN_WEB = 'Página web';
+
 const VISTAS = [
   { key: 'lista', label: 'Lista', icono: 'lista' },
   { key: 'kanban', label: 'Kanban', icono: 'kanban' },
@@ -254,6 +257,14 @@ export function Calendario({ ctx }) {
   const [filtro, setFiltro] = useState(''); // '', santi email, guido email
   const [cursor, setCursor] = useState(() => new Date(`${hoy}T00:00:00Z`));
   const [eventosVista, setEventosVista] = useState(null); // null = todavía no; [] o filas = v_calendario
+  // Páginas web está en pausa: sus tareas se ocultan salvo que se pidan (preferencia guardada).
+  const [verWebs, setVerWebsState] = useState(() => {
+    try { return localStorage.getItem(CLAVE_VER_WEBS) === '1'; } catch { return false; }
+  });
+  const setVerWebs = (v) => {
+    setVerWebsState(v);
+    try { localStorage.setItem(CLAVE_VER_WEBS, v ? '1' : '0'); } catch { /* sin storage */ }
+  };
 
   useEffect(() => {
     let vivo = true;
@@ -263,12 +274,20 @@ export function Calendario({ ctx }) {
     return () => { vivo = false; };
   }, []);
 
-  const tareas = useMemo(() => {
+  const todasLasTareas = useMemo(() => {
     const todas = tareasDesdeListas(pipeline, seguimiento);
     if (!filtro) return todas;
     const canon = emailCanónico(filtro);
     return todas.filter((t) => personaDeEmail(t.responsable_email)?.email === canon);
   }, [pipeline, seguimiento, filtro]);
+  const ocultasWebs = useMemo(
+    () => (verWebs ? 0 : todasLasTareas.filter((t) => t.origen === ORIGEN_WEB).length),
+    [todasLasTareas, verWebs],
+  );
+  const tareas = useMemo(
+    () => (verWebs ? todasLasTareas : todasLasTareas.filter((t) => t.origen !== ORIGEN_WEB)),
+    [todasLasTareas, verWebs],
+  );
 
   const grupos = useMemo(() => agruparPorBalde(tareas, hoy), [tareas, hoy]);
 
@@ -334,6 +353,13 @@ export function Calendario({ ctx }) {
               </button>
             ))}
           </div>
+          <label class="check cal-ver-webs">
+            <input type="checkbox" checked={verWebs} onChange={(e) => setVerWebs(e.currentTarget.checked)} />
+            <span>
+              Mostrar Páginas web (en pausa)
+              {!verWebs && ocultasWebs > 0 && <span class="cal-ver-webs-n"> · {ocultasWebs} ocultas</span>}
+            </span>
+          </label>
         </div>
       </div>
 

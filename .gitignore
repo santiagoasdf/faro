@@ -6,6 +6,10 @@ mock/
 # Archivos de trabajo locales
 _prompt*.txt
 claude*.log
+prompt-claude-*.txt
+run-claude-*.ps1
+DONE*
+capturas-campanas/
 tools/__pycache__/
 .vite/
 # Fichas técnicas reales y su SQL de carga: nunca al repo (es público)

@@ -316,6 +316,50 @@ const realApi = {
   borrarFicha: (id) =>
     alMenosUna(q((c) => c.from('seguimiento_fichas').delete().eq('id', id).select('id')).catch(errorFichas)),
 
+  // --- Campañas (solo lectura: v_campanas_*; la web nunca escribe en estas tablas) ---
+  campanasClientes: () =>
+    todas((c) => c.from('v_campanas_clientes').select('*').order('bloque_orden').order('nombre')),
+  campanasResumen: () =>
+    todas((c) => c.from('v_campanas_resumen').select('*')
+      .order('bloque_orden').order('cliente').order('nombre').order('perfil')),
+  campanasEmbudo: () =>
+    todas((c) => c.from('v_campanas_embudo').select('*')
+      .order('campana_id').order('fecha_snapshot', { ascending: false }).order('orden')),
+  /**
+   * Clientes + campañas + embudo. Siempre renueva la sesión antes de leer.
+   * Clientes y campañas nunca deberían venir vacías (hay una foto cargada): si vienen con 0 filas
+   * es casi seguro un JWT vencido (200 sin filas por RLS), así que se reintenta y, si sigue igual,
+   * se tira un error en vez de mostrar "0 campañas" como si fuera un dato real.
+   * El embudo sí puede estar vacío (todavía no se sincroniza): si falla, se informa aparte.
+   */
+  async cargarCampanas() {
+    const vacio = (x) => !Array.isArray(x) || x.length === 0;
+    await refrescarSesion();
+    let [clientes, campanas] = await Promise.all([this.campanasClientes(), this.campanasResumen()]);
+    for (const ms of [400, 900]) {
+      if (!vacio(clientes) && !vacio(campanas)) break;
+      await new Promise((r) => setTimeout(r, ms));
+      await refrescarSesion({ forzar: true });
+      const otra = await Promise.all([this.campanasClientes(), this.campanasResumen()]);
+      if (vacio(clientes)) clientes = otra[0];
+      if (vacio(campanas)) campanas = otra[1];
+    }
+    if (vacio(clientes) || vacio(campanas)) {
+      const e = new Error('No pudimos leer las campañas (la base devolvió la lista vacía).');
+      e.code = 'CAMPANAS_VACIO';
+      throw e;
+    }
+    let embudo = [];
+    let embudoError = null;
+    try {
+      embudo = (await this.campanasEmbudo()) || [];
+    } catch (e) {
+      if (e?.name === 'SesionVencida') throw e;
+      embudoError = e;
+    }
+    return { clientes, campanas, embudo, embudoError };
+  },
+
   /**
    * Eventos de v_calendario (SELECT only).
    * GET .../v_calendario?select=*&order=fecha_local,inicia_en.nullsfirst

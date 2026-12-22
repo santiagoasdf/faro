@@ -7,7 +7,7 @@ import {
 import { FormNota, Historial } from './Historial.jsx';
 import { emailCanónico } from '../calendario.js';
 import { EnlacesFaro } from './EnlacesFaro.jsx';
-import { Rating, SelectEtapa } from './Pipeline.jsx';
+import { AvisoPausa, Rating, SelectEtapa } from './Pipeline.jsx';
 import { SelectResponsable } from './Responsable.jsx';
 import { Cargando, Icon, TextareaAuto, mensajeError, toast } from './ui.jsx';
 import { SeccionDecisores } from './Decisores.jsx';
@@ -110,7 +110,27 @@ function FormContacto({ decisores, onGuardar, onCancelar }) {
   );
 }
 
-export function DetalleNegocio({ negocio: n, ctx, onCerrar }) {
+/** Próximo paso en solo lectura (Páginas web en pausa). */
+function ProximoPasoLectura({ n, ctx }) {
+  const resp = n.responsable_email ? ctx.nombreDe(emailCanónico(n.responsable_email) || n.responsable_email) : '';
+  return (
+    <>
+      <dl class="datos">
+        <Dato label="Próxima acción">{n.proxima_accion || 'Sin próxima acción'}</Dato>
+        <Dato label="Fecha">{n.proxima_fecha ? `${fecha(n.proxima_fecha)} (${cuando(n.proxima_fecha)})` : null}</Dato>
+        <Dato label="Responsable">{resp || null}</Dato>
+        <Dato label="Notas del negocio">{n.notas || null}</Dato>
+      </dl>
+      {n.editado_web_at && (
+        <p class="meta-edicion">Última edición web: {ctx.nombreDe(n.editado_por) || 'alguien'}, {fechaHora(n.editado_web_at)}</p>
+      )}
+    </>
+  );
+}
+
+export function DetalleNegocio({ negocio: n, ctx: ctxApp, onCerrar, soloLectura = false }) {
+  // En pausa, nadie edita: los hijos (decisores, fichas) miran ctx.puedeEditar.
+  const ctx = soloLectura ? { ...ctxApp, puedeEditar: false } : ctxApp;
   const [detalle, setDetalle] = useState(null);
   const [error, setError] = useState('');
   const [form, setForm] = useState(null); // 'contacto' | 'nota' | null
@@ -204,6 +224,7 @@ export function DetalleNegocio({ negocio: n, ctx, onCerrar }) {
       </header>
 
       <div class="detalle-cuerpo">
+        {soloLectura && <AvisoPausa compacto />}
         <div class="etapa-actual" style={{ '--c': col?.color }}>
           <span class="etapa-actual-txt">
             <span class="punto" aria-hidden="true" />
@@ -213,7 +234,9 @@ export function DetalleNegocio({ negocio: n, ctx, onCerrar }) {
               {n.etapa_legado && <span class="chip chip-legado" title={`Etapa original: ${n.etapa}`}>legado</span>}
             </span>
           </span>
-          <SelectEtapa valor={n.columna} etiqueta="Cambiar etapa…" onCambiar={(etapa) => ctx.moverNegocio(n.id, etapa)} />
+          {!soloLectura && (
+            <SelectEtapa valor={n.columna} etiqueta="Cambiar etapa…" onCambiar={(etapa) => ctx.moverNegocio(n.id, etapa)} />
+          )}
         </div>
         {n.vencido && (
           <p class="aviso-vencido"><Icon name="alerta" size={16} /> La próxima acción venció {cuando(n.proxima_fecha)}.</p>
@@ -225,6 +248,7 @@ export function DetalleNegocio({ negocio: n, ctx, onCerrar }) {
 
         <section class="detalle-sec" aria-labelledby="sec-seg">
           <h3 id="sec-seg">Próximo paso</h3>
+          {soloLectura ? <ProximoPasoLectura n={n} ctx={ctx} /> : (
           <form class="form-seg" onSubmit={guardarSeg}>
             <div class="form-fila">
               <label class="campo campo-crece">
@@ -263,6 +287,7 @@ export function DetalleNegocio({ negocio: n, ctx, onCerrar }) {
               <p class="meta-edicion">Última edición web: {ctx.nombreDe(n.editado_por) || 'alguien'}, {fechaHora(n.editado_web_at)}</p>
             )}
           </form>
+          )}
         </section>
 
         <section class="detalle-sec" aria-labelledby="sec-hist">
@@ -270,16 +295,18 @@ export function DetalleNegocio({ negocio: n, ctx, onCerrar }) {
             <h3 id="sec-hist">Historial</h3>
             {n.interacciones_total > 0 && <span class="sec-nota">{n.interacciones_total} contactos</span>}
           </div>
-          <div class="acciones-hist">
-            <button class="btn btn-secundario" aria-expanded={form === 'contacto'} onClick={() => setForm(form === 'contacto' ? null : 'contacto')}>
-              <Icon name="mas" size={16} /> Registrar contacto
-            </button>
-            <button class="btn btn-secundario" aria-expanded={form === 'nota'} onClick={() => setForm(form === 'nota' ? null : 'nota')}>
-              <Icon name="nota" size={16} /> Agregar nota
-            </button>
-          </div>
-          {form === 'contacto' && <FormContacto decisores={decisores} onGuardar={registrarContacto} onCancelar={() => setForm(null)} />}
-          {form === 'nota' && <FormNota onGuardar={agregarNota} onCancelar={() => setForm(null)} />}
+          {!soloLectura && (
+            <div class="acciones-hist">
+              <button class="btn btn-secundario" aria-expanded={form === 'contacto'} onClick={() => setForm(form === 'contacto' ? null : 'contacto')}>
+                <Icon name="mas" size={16} /> Registrar contacto
+              </button>
+              <button class="btn btn-secundario" aria-expanded={form === 'nota'} onClick={() => setForm(form === 'nota' ? null : 'nota')}>
+                <Icon name="nota" size={16} /> Agregar nota
+              </button>
+            </div>
+          )}
+          {!soloLectura && form === 'contacto' && <FormContacto decisores={decisores} onGuardar={registrarContacto} onCancelar={() => setForm(null)} />}
+          {!soloLectura && form === 'nota' && <FormNota onGuardar={agregarNota} onCancelar={() => setForm(null)} />}
           {error ? (
             <div class="error-inline">
               <p>{error}</p>
@@ -293,7 +320,7 @@ export function DetalleNegocio({ negocio: n, ctx, onCerrar }) {
               notas={detalle.notas}
               miEmail={ctx.yo?.email}
               nombreDe={ctx.nombreDe}
-              onBorrarNota={borrarNota}
+              onBorrarNota={soloLectura ? undefined : borrarNota}
             />
           )}
         </section>
